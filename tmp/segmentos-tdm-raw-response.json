@@ -1,0 +1,26 @@
+[
+  {
+    "name": "P_AMBIENTE_GERAR_CONTA",
+    "preResolveError": "",
+    "preResolveValue": "PDB204P - TU,PCM2AB  - NOVO TI",
+    "value": "PDB204P+-+-+-+TU"
+  },
+  {
+    "name": "P_TIPO_JVL",
+    "preResolveError": "",
+    "preResolveValue": "'NV'",
+    "value": "'NV'"
+  },
+  {
+    "name": "P_SEGMENTOCONTACORRETEPF",
+    "preResolveError": "",
+    "preResolveValue": "ERROR: Error resolving list definition",
+    "value": "000-CLIENTE CLASSIC"
+  },
+  {
+    "name": "P_URL_AMBIENTE",
+    "preResolveError": "",
+    "preResolveValue": "\n'https://beo85.neth.bradesco.com.br/tdma_saldo_conta_ws/json/aberturaConta'",
+    "value": "\n'https://beo85.neth.bradesco.com.br/tdma_saldo_conta_ws/json/aberturaConta'"
+  }
+]

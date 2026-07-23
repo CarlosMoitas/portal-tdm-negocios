@@ -1,0 +1,1924 @@
+{
+  "input": {
+    "projectId": "2476",
+    "versionId": "2477",
+    "levelId": "3309"
+  },
+  "found": {
+    "totalVariables": 26,
+    "dropdownVariables": 8
+  },
+  "variablesSample": [
+    {
+      "defined": true,
+      "displayType": "GEN",
+      "errorMessage": "",
+      "helpMessage": "Valor do Cid CLI",
+      "isDisplayOnly": false,
+      "isOptional": false,
+      "isPreResolved": false,
+      "listDefinition": "",
+      "optionalValue": "",
+      "pickColumn": "",
+      "pickTableID": 0,
+      "validation": "",
+      "variableDefaultValue": "@seqlov(0,@sqllist(PDB204P,\nSELECT current timestamp + 1 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 2 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 3 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 4 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 5 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 6 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 7 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 8 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 9 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 10 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 11 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 12 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 13 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 14 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 15 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 16 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 17 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 18 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 19 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 20 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 21 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 22 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 23 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 24 minutes  FROM   sysibm.sysdummy1  union all\nSELECT current timestamp + 25 minutes  FROM   sysibm.sysdummy1 \nFETCH FIRST  ~p_qtdcontas~  ROWS ONLY\n)@)@",
+      "variableDescription": "Geração do CIDCLI",
+      "variableGroupID": 285,
+      "variableLength": 0,
+      "variableLevel": 2,
+      "variableMinLength": 0,
+      "variableName": "p_cid_cli",
+      "variableType": "STRING",
+      "variableDescriptionPlain": "Geração do CIDCLI"
+    },
+    {
+      "defined": true,
+      "displayType": "GEN",
+      "errorMessage": "",
+      "helpMessage": "",
+      "isDisplayOnly": false,
+      "isOptional": false,
+      "isPreResolved": false,
+      "listDefinition": "",
+      "optionalValue": "",
+      "pickColumn": "",
+      "pickTableID": 0,
+      "validation": "",
+      "variableDefaultValue": "@case(~p_ambiente_gerar_conta~ = PDB204P - TU, 'https://beo85.unitario.teste.bradesco.com.br/tdma_saldo_conta_ws/json/aberturaConta',\n~p_ambiente_gerar_conta~ = PDB208TI - TI ,'https://beo85.integrado.teste.bradesco.com.br/tdma_saldo_conta_ws/json/aberturaConta',\n'https://beo85.neth.bradesco.com.br/tdma_saldo_conta_ws/json/aberturaConta')@",
+      "variableDescription": "URL contas",
+      "variableGroupID": 281,
+      "variableLength": 0,
+      "variableLevel": -1,
+      "variableMinLength": 0,
+      "variableName": "p_url_ambiente",
+      "variableType": "STRING",
+      "variableDescriptionPlain": "URL contas"
+    },
+    {
+      "defined": true,
+      "displayType": "GEN",
+      "errorMessage": "",
+      "helpMessage": "",
+      "isDisplayOnly": false,
+      "isOptional": false,
+      "isPreResolved": true,
+      "listDefinition": "",
+      "optionalValue": "",
+      "pickColumn": "",
+      "pickTableID": 0,
+      "validation": "",
+      "variableDefaultValue": "@seqlov(0,@sqllist(PTDM_REPO,SELECT count(1) FROM DB_CCS.dbo.TB_MASSA_CONTROLE_CONTA where idcontexto IN(~p_id_random~) and ccta_cli = 0)@)@",
+      "variableDescription": "qtde de contas com erro",
+      "variableGroupID": 285,
+      "variableLength": 0,
+      "variableLevel": 2,
+      "variableMinLength": 0,
+      "variableName": "p_qtdcontas_erro",
+      "variableType": "STRING",
+      "variableDescriptionPlain": "qtde de contas com erro"
+    },
+    {
+      "defined": true,
+      "displayType": "GEN",
+      "errorMessage": "",
+      "helpMessage": "Conta sem digito",
+      "isDisplayOnly": false,
+      "isOptional": false,
+      "isPreResolved": true,
+      "listDefinition": "",
+      "optionalValue": "",
+      "pickColumn": "",
+      "pickTableID": 0,
+      "validation": "",
+      "variableDefaultValue": "0",
+      "variableDescription": "Numero de Conta sem o digito",
+      "variableGroupID": 282,
+      "variableLength": 0,
+      "variableLevel": 1,
+      "variableMinLength": 0,
+      "variableName": "p_conta",
+      "variableType": "STRING",
+      "variableDescriptionPlain": "Numero de Conta sem o digito"
+    },
+    {
+      "defined": true,
+      "displayType": "GEN",
+      "errorMessage": "",
+      "helpMessage": "",
+      "isDisplayOnly": false,
+      "isOptional": false,
+      "isPreResolved": false,
+      "listDefinition": "",
+      "optionalValue": "",
+      "pickColumn": "",
+      "pickTableID": 0,
+      "validation": "",
+      "variableDefaultValue": "~CalcPubRow(~PUBROW~,2)~",
+      "variableDescription": "p_rowX",
+      "variableGroupID": 285,
+      "variableLength": 0,
+      "variableLevel": 2,
+      "variableMinLength": 0,
+      "variableName": "p_rowX",
+      "variableType": "STRING",
+      "variableDescriptionPlain": "p_rowX"
+    }
+  ],
+  "dropdowns": [
+    {
+      "name": "p_tp_disp",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@list(SEM DISPOSITIVO,TANCODE)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "P_ambiente_vinc",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@list(TU,TI)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "P_PRODUTO",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@sqllist(@case(~p_ambiente_vinc~=TU,PDB204P,~p_ambiente_vinc~=TI,PDB208TI,PCM2AB)@, SELECT  RIGHT(REPEAT('0', 8) || WCONTD_PARM_GNRCO , 8)  || ' - ' || RMODLD_VLR    FROM DB2PRD.MODLD_VLR_SERVC   where cserv_espec =  @mid(~P_SERVICO~,1,2)@ group by  WCONTD_PARM_GNRCO , WCONTD_PARM_GNRCO , RMODLD_VLR)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "p_SegmentoContaCorretePF",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@sqllist(@mid(~p_ambiente_gerar_conta~,1,8)@, SELECT trim(concat(LPAD(csgmto_cli, 3, '0'),CONCAT('-', isgmto_cli)))  FROM db2prd.tpo_sgmto_cli WHERE ctpo_pssoa='F' and csgmto_cli <> 50 and  csgmto_cli <> 10)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "P_SERVICO",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@sqllist(@if(~p_ambiente_vinc~=TU,PDB204P,PDB208TI)@,\nSELECT  RIGHT(REPEAT('0', 2) || cservc_espec , 2)  || ' - ' || iservc_espec    FROM\nDB2PRD.SERVC_ESPEC group by cservc_espec , CSERVC_ESPEC , iservc_espec  \n)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "p_ambiente_gerar_conta",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@list(PDB204P - TU,PCM2AB  - NOVO TI)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "p_projeto_jira",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@if(@execsql(PDBSQL_TI,SELECT count(1)   FROM TB_PROJETO_JIRA WHERE USUARIO='~USER~')@=0,@aslist(@sqllist(PDBSQL_TI,select 'PND-PROJETO NÃO DEFINIDO NO JIRA' projeto)@)@,@aslist(@sqllist(PDBSQL_TI,SELECT [key] + '-'+ RTRIM(project) projeto   FROM TB_PROJETO_JIRA WHERE USUARIO='~USER~' order by project)@)@)@",
+      "defaultValue": null
+    },
+    {
+      "name": "p_agencia",
+      "type": "STRING",
+      "dataType": null,
+      "controlType": null,
+      "uiType": null,
+      "listDefinition": "@aslist(@list(3987 - TU,3929 - TI)@)@",
+      "defaultValue": null
+    }
+  ],
+  "options": {
+    "p_tp_disp": {
+      "source": "parsed:@aslist(@list(...))@",
+      "options": [
+        {
+          "value": "SEM DISPOSITIVO",
+          "label": "SEM DISPOSITIVO"
+        },
+        {
+          "value": "TANCODE",
+          "label": "TANCODE"
+        }
+      ]
+    },
+    "P_ambiente_vinc": {
+      "source": "parsed:@aslist(@list(...))@",
+      "options": [
+        {
+          "value": "TU",
+          "label": "TU"
+        },
+        {
+          "value": "TI",
+          "label": "TI"
+        }
+      ]
+    },
+    "p_ambiente_gerar_conta": {
+      "source": "parsed:@aslist(@list(...))@",
+      "options": [
+        {
+          "value": "PDB204P - TU",
+          "label": "PDB204P - TU"
+        },
+        {
+          "value": "PCM2AB  - NOVO TI",
+          "label": "PCM2AB  - NOVO TI"
+        }
+      ]
+    },
+    "p_agencia": {
+      "source": "parsed:@aslist(@list(...))@",
+      "options": [
+        {
+          "value": "3987 - TU",
+          "label": "3987 - TU"
+        },
+        {
+          "value": "3929 - TI",
+          "label": "3929 - TI"
+        }
+      ]
+    },
+    "P_AMBIENTE_GERAR_CONTA": {
+      "source": "tdod:variableResolveDependents (changed=p_ambiente_gerar_conta)",
+      "options": [
+        {
+          "value": "PDB204P - TU",
+          "label": "PDB204P - TU"
+        },
+        {
+          "value": "PCM2AB  - NOVO TI",
+          "label": "PCM2AB  - NOVO TI"
+        }
+      ]
+    },
+    "P_SEGMENTOCONTACORRETEPF": {
+      "source": "tdod:variableResolveDependents (changed=p_ambiente_gerar_conta)",
+      "options": [
+        {
+          "value": "000-CLIENTE CLASSIC",
+          "label": "000-CLIENTE CLASSIC"
+        },
+        {
+          "value": "001-VAREJO - SEGTO 1-PF",
+          "label": "001-VAREJO - SEGTO 1-PF"
+        },
+        {
+          "value": "002-VAREJO EXCLUSIVE PF",
+          "label": "002-VAREJO EXCLUSIVE PF"
+        },
+        {
+          "value": "003-SEGMENTO  3",
+          "label": "003-SEGMENTO  3"
+        },
+        {
+          "value": "004-SEGMENTO  4",
+          "label": "004-SEGMENTO  4"
+        },
+        {
+          "value": "005-SEGMENTO  5",
+          "label": "005-SEGMENTO  5"
+        },
+        {
+          "value": "006-SEGMENTO  6",
+          "label": "006-SEGMENTO  6"
+        },
+        {
+          "value": "007-VAREJO FISICA",
+          "label": "007-VAREJO FISICA"
+        },
+        {
+          "value": "008-SEGMENTO  8",
+          "label": "008-SEGMENTO  8"
+        },
+        {
+          "value": "009-VAREJO EMPRESA PF",
+          "label": "009-VAREJO EMPRESA PF"
+        },
+        {
+          "value": "013-SEGMENTO  13",
+          "label": "013-SEGMENTO  13"
+        },
+        {
+          "value": "014-014-CONTA APP MOBILE",
+          "label": "014-014-CONTA APP MOBILE"
+        },
+        {
+          "value": "017-PLAT EXCLUSIVE",
+          "label": "017-PLAT EXCLUSIVE"
+        },
+        {
+          "value": "021-CONTA JOVEM",
+          "label": "021-CONTA JOVEM"
+        },
+        {
+          "value": "024-BRADESCO DIGITAL",
+          "label": "024-BRADESCO DIGITAL"
+        },
+        {
+          "value": "413-PRINCIPAL LIG P3",
+          "label": "413-PRINCIPAL LIG P3"
+        },
+        {
+          "value": "030-SEGMENTO 30",
+          "label": "030-SEGMENTO 30"
+        },
+        {
+          "value": "031-BRADESCO DIGITAL 1",
+          "label": "031-BRADESCO DIGITAL 1"
+        },
+        {
+          "value": "032-SEGMENTO  32",
+          "label": "032-SEGMENTO  32"
+        },
+        {
+          "value": "033-SEGMENTO 33",
+          "label": "033-SEGMENTO 33"
+        },
+        {
+          "value": "034-SEGMENTO  34",
+          "label": "034-SEGMENTO  34"
+        },
+        {
+          "value": "036-SEGMENTO 036",
+          "label": "036-SEGMENTO 036"
+        },
+        {
+          "value": "040-SEGMENTO  40",
+          "label": "040-SEGMENTO  40"
+        },
+        {
+          "value": "041-SEGMENTO  41",
+          "label": "041-SEGMENTO  41"
+        },
+        {
+          "value": "042-SEGMENTO  42",
+          "label": "042-SEGMENTO  42"
+        },
+        {
+          "value": "043-SEGMENTO 043",
+          "label": "043-SEGMENTO 043"
+        },
+        {
+          "value": "044-SEGMENTO 044",
+          "label": "044-SEGMENTO 044"
+        },
+        {
+          "value": "046-SEGENTO 046",
+          "label": "046-SEGENTO 046"
+        },
+        {
+          "value": "047-SEGMENTO 047",
+          "label": "047-SEGMENTO 047"
+        },
+        {
+          "value": "051-CTA ESPECIAL",
+          "label": "051-CTA ESPECIAL"
+        },
+        {
+          "value": "060-CTA ESPECIAL COM NIS",
+          "label": "060-CTA ESPECIAL COM NIS"
+        },
+        {
+          "value": "061-CTA ESPECIAL",
+          "label": "061-CTA ESPECIAL"
+        },
+        {
+          "value": "065-CTA ESPECIAL COM NIS",
+          "label": "065-CTA ESPECIAL COM NIS"
+        },
+        {
+          "value": "076-EXCLUS.APP MOBILE PF",
+          "label": "076-EXCLUS.APP MOBILE PF"
+        },
+        {
+          "value": "080-SEGMENTO  080",
+          "label": "080-SEGMENTO  080"
+        },
+        {
+          "value": "421-PJ BASE",
+          "label": "421-PJ BASE"
+        },
+        {
+          "value": "099-VAREJO PF",
+          "label": "099-VAREJO PF"
+        },
+        {
+          "value": "100-PRIME 100",
+          "label": "100-PRIME 100"
+        },
+        {
+          "value": "101-PRIME 101",
+          "label": "101-PRIME 101"
+        },
+        {
+          "value": "102-SEGMENTO  102",
+          "label": "102-SEGMENTO  102"
+        },
+        {
+          "value": "103-SEGMENTO  103",
+          "label": "103-SEGMENTO  103"
+        },
+        {
+          "value": "104-SEGMENTO  104",
+          "label": "104-SEGMENTO  104"
+        },
+        {
+          "value": "105-SEGMENTO  105",
+          "label": "105-SEGMENTO  105"
+        },
+        {
+          "value": "106-SEGMENTO  106",
+          "label": "106-SEGMENTO  106"
+        },
+        {
+          "value": "107-SEGMENTO  107",
+          "label": "107-SEGMENTO  107"
+        },
+        {
+          "value": "108-SEGMENTO  108",
+          "label": "108-SEGMENTO  108"
+        },
+        {
+          "value": "109-SEGMENTO  109",
+          "label": "109-SEGMENTO  109"
+        },
+        {
+          "value": "110-SEGMENTO  110",
+          "label": "110-SEGMENTO  110"
+        },
+        {
+          "value": "111-SEGMENTO  111",
+          "label": "111-SEGMENTO  111"
+        },
+        {
+          "value": "112-SEGMENTO  112",
+          "label": "112-SEGMENTO  112"
+        },
+        {
+          "value": "113-SEGMENTO  113",
+          "label": "113-SEGMENTO  113"
+        },
+        {
+          "value": "114-SEGMENTO  114",
+          "label": "114-SEGMENTO  114"
+        },
+        {
+          "value": "115-SEGMENTO  115",
+          "label": "115-SEGMENTO  115"
+        },
+        {
+          "value": "116-PLAT PRIME 1",
+          "label": "116-PLAT PRIME 1"
+        },
+        {
+          "value": "117-PLAT PRIME",
+          "label": "117-PLAT PRIME"
+        },
+        {
+          "value": "118-SEGMENTO  118",
+          "label": "118-SEGMENTO  118"
+        },
+        {
+          "value": "119-SEGMENTO  119",
+          "label": "119-SEGMENTO  119"
+        },
+        {
+          "value": "120-SEGMENTO  120",
+          "label": "120-SEGMENTO  120"
+        },
+        {
+          "value": "121-SEGMENTO  121",
+          "label": "121-SEGMENTO  121"
+        },
+        {
+          "value": "122-SEGMENTO  122",
+          "label": "122-SEGMENTO  122"
+        },
+        {
+          "value": "123-SEGMENTO  123",
+          "label": "123-SEGMENTO  123"
+        },
+        {
+          "value": "422-PJ PLUS",
+          "label": "422-PJ PLUS"
+        },
+        {
+          "value": "124-SEGMENTO  124",
+          "label": "124-SEGMENTO  124"
+        },
+        {
+          "value": "125-SEGMENTO  125",
+          "label": "125-SEGMENTO  125"
+        },
+        {
+          "value": "126-PLAT PRIME FRANQUIA",
+          "label": "126-PLAT PRIME FRANQUIA"
+        },
+        {
+          "value": "127-SEGMENTO  127",
+          "label": "127-SEGMENTO  127"
+        },
+        {
+          "value": "128-SEGMENTO  128",
+          "label": "128-SEGMENTO  128"
+        },
+        {
+          "value": "129-SEGMENTO  129",
+          "label": "129-SEGMENTO  129"
+        },
+        {
+          "value": "130-SEGMENTO  130",
+          "label": "130-SEGMENTO  130"
+        },
+        {
+          "value": "131-SEGMENTO  131",
+          "label": "131-SEGMENTO  131"
+        },
+        {
+          "value": "132-SEGMENTO  132",
+          "label": "132-SEGMENTO  132"
+        },
+        {
+          "value": "133-CONTA DIGITAL PRIME",
+          "label": "133-CONTA DIGITAL PRIME"
+        },
+        {
+          "value": "134-SEGMENTO  134",
+          "label": "134-SEGMENTO  134"
+        },
+        {
+          "value": "135-SEGMENTO  135",
+          "label": "135-SEGMENTO  135"
+        },
+        {
+          "value": "136-SEGMENTO  136",
+          "label": "136-SEGMENTO  136"
+        },
+        {
+          "value": "137-SEGMENTO  137",
+          "label": "137-SEGMENTO  137"
+        },
+        {
+          "value": "138-SEGMENTO  138",
+          "label": "138-SEGMENTO  138"
+        },
+        {
+          "value": "139-PRIME - SEGTO 139-PF",
+          "label": "139-PRIME - SEGTO 139-PF"
+        },
+        {
+          "value": "140-SEGMENTO  140",
+          "label": "140-SEGMENTO  140"
+        },
+        {
+          "value": "141-PLAT PRIME INVEST",
+          "label": "141-PLAT PRIME INVEST"
+        },
+        {
+          "value": "143-SEGMENTO 143",
+          "label": "143-SEGMENTO 143"
+        },
+        {
+          "value": "144-SEGMENTO 144",
+          "label": "144-SEGMENTO 144"
+        },
+        {
+          "value": "146-SEGMENTO 146",
+          "label": "146-SEGMENTO 146"
+        },
+        {
+          "value": "148-PRIME-SEGTO 148 - PF",
+          "label": "148-PRIME-SEGTO 148 - PF"
+        },
+        {
+          "value": "149-PRIME PF",
+          "label": "149-PRIME PF"
+        },
+        {
+          "value": "423-PJ SUPERIOR",
+          "label": "423-PJ SUPERIOR"
+        },
+        {
+          "value": "150-PRIVATE TESTE",
+          "label": "150-PRIVATE TESTE"
+        },
+        {
+          "value": "151-PRIVATE/PRIME",
+          "label": "151-PRIVATE/PRIME"
+        },
+        {
+          "value": "152-SEGMENTO  152",
+          "label": "152-SEGMENTO  152"
+        },
+        {
+          "value": "153-SEGMENTO  153",
+          "label": "153-SEGMENTO  153"
+        },
+        {
+          "value": "154-SEGMENTO  154",
+          "label": "154-SEGMENTO  154"
+        },
+        {
+          "value": "155-SEGMENTO  155",
+          "label": "155-SEGMENTO  155"
+        },
+        {
+          "value": "156-SEGMENTO  156",
+          "label": "156-SEGMENTO  156"
+        },
+        {
+          "value": "157-SEGMENTO  157",
+          "label": "157-SEGMENTO  157"
+        },
+        {
+          "value": "158-SEGMENTO  158",
+          "label": "158-SEGMENTO  158"
+        },
+        {
+          "value": "159-SEGMENTO  159",
+          "label": "159-SEGMENTO  159"
+        },
+        {
+          "value": "160-SEGMENTO  160",
+          "label": "160-SEGMENTO  160"
+        },
+        {
+          "value": "165-SEGMENTO  166",
+          "label": "165-SEGMENTO  166"
+        },
+        {
+          "value": "166-SEGMENTO  166",
+          "label": "166-SEGMENTO  166"
+        },
+        {
+          "value": "167-SEGMENTO  167",
+          "label": "167-SEGMENTO  167"
+        },
+        {
+          "value": "200-PRIVATE",
+          "label": "200-PRIVATE"
+        },
+        {
+          "value": "201-CORPORATE TESTE",
+          "label": "201-CORPORATE TESTE"
+        },
+        {
+          "value": "202-CORPORATE SP3",
+          "label": "202-CORPORATE SP3"
+        },
+        {
+          "value": "203-CORPORATE SP4",
+          "label": "203-CORPORATE SP4"
+        },
+        {
+          "value": "204-CORPORATE 204",
+          "label": "204-CORPORATE 204"
+        },
+        {
+          "value": "209-CORPORATE MG",
+          "label": "209-CORPORATE MG"
+        },
+        {
+          "value": "220-CORPORATE",
+          "label": "220-CORPORATE"
+        },
+        {
+          "value": "240-CORPORATE EURO DESK",
+          "label": "240-CORPORATE EURO DESK"
+        },
+        {
+          "value": "249-CORP./LARGE CORP.",
+          "label": "249-CORP./LARGE CORP."
+        },
+        {
+          "value": "531-MASSIFICADO 2",
+          "label": "531-MASSIFICADO 2"
+        },
+        {
+          "value": "250-EMPRESAS",
+          "label": "250-EMPRESAS"
+        },
+        {
+          "value": "258-PRIME",
+          "label": "258-PRIME"
+        },
+        {
+          "value": "280-HIGH MIDDLE I",
+          "label": "280-HIGH MIDDLE I"
+        },
+        {
+          "value": "285-HIGH MIDDLE II",
+          "label": "285-HIGH MIDDLE II"
+        },
+        {
+          "value": "290-E. E. CONE SUL",
+          "label": "290-E. E. CONE SUL"
+        },
+        {
+          "value": "295-E. E. CONE NORTE",
+          "label": "295-E. E. CONE NORTE"
+        },
+        {
+          "value": "299-EMPRESAS",
+          "label": "299-EMPRESAS"
+        },
+        {
+          "value": "300-SEGMENTO 300",
+          "label": "300-SEGMENTO 300"
+        },
+        {
+          "value": "301-SEGMENTO 301",
+          "label": "301-SEGMENTO 301"
+        },
+        {
+          "value": "302-SEGMENTO  302 PF",
+          "label": "302-SEGMENTO  302 PF"
+        },
+        {
+          "value": "304-SEGMENTO  304",
+          "label": "304-SEGMENTO  304"
+        },
+        {
+          "value": "305-SEGMENTO  305",
+          "label": "305-SEGMENTO  305"
+        },
+        {
+          "value": "307-SEGMENTO  307",
+          "label": "307-SEGMENTO  307"
+        },
+        {
+          "value": "308-SEGMENTO  308",
+          "label": "308-SEGMENTO  308"
+        },
+        {
+          "value": "310-SEGMENTO  310 PF",
+          "label": "310-SEGMENTO  310 PF"
+        },
+        {
+          "value": "311-SEGMENTO  311",
+          "label": "311-SEGMENTO  311"
+        },
+        {
+          "value": "600-SEGMENTO 600",
+          "label": "600-SEGMENTO 600"
+        },
+        {
+          "value": "998-NAO CORRENTISTAS",
+          "label": "998-NAO CORRENTISTAS"
+        },
+        {
+          "value": "999-SEGMENTO 999",
+          "label": "999-SEGMENTO 999"
+        },
+        {
+          "value": "400-PRINCIPAL",
+          "label": "400-PRINCIPAL"
+        },
+        {
+          "value": "440-AFLUENTES PLUS",
+          "label": "440-AFLUENTES PLUS"
+        },
+        {
+          "value": "444-AFLUENTES HIGH",
+          "label": "444-AFLUENTES HIGH"
+        },
+        {
+          "value": "401-PRINCIPAL P1",
+          "label": "401-PRINCIPAL P1"
+        },
+        {
+          "value": "402-PRINCIPAL P2",
+          "label": "402-PRINCIPAL P2"
+        },
+        {
+          "value": "403-PRINCIPAL P3",
+          "label": "403-PRINCIPAL P3"
+        },
+        {
+          "value": "411-PRINCIPAL LIG P1",
+          "label": "411-PRINCIPAL LIG P1"
+        },
+        {
+          "value": "412-PRINCIPAL LIG P2",
+          "label": "412-PRINCIPAL LIG P2"
+        },
+        {
+          "value": "500-MASSIFICADO",
+          "label": "500-MASSIFICADO"
+        },
+        {
+          "value": "054-NEGOCIOS 1",
+          "label": "054-NEGOCIOS 1"
+        },
+        {
+          "value": "055-NEGOCIOS 2",
+          "label": "055-NEGOCIOS 2"
+        },
+        {
+          "value": "019-PLAT CONTABIL PRIME",
+          "label": "019-PLAT CONTABIL PRIME"
+        },
+        {
+          "value": "524-MASSIFICADO 1",
+          "label": "524-MASSIFICADO 1"
+        }
+      ]
+    },
+    "p_SegmentoContaCorretePF": {
+      "source": "tdod:variableResolveDependents (changed=p_ambiente_gerar_conta)",
+      "options": [
+        {
+          "value": "000-CLIENTE CLASSIC",
+          "label": "000-CLIENTE CLASSIC"
+        },
+        {
+          "value": "001-VAREJO - SEGTO 1-PF",
+          "label": "001-VAREJO - SEGTO 1-PF"
+        },
+        {
+          "value": "002-VAREJO EXCLUSIVE PF",
+          "label": "002-VAREJO EXCLUSIVE PF"
+        },
+        {
+          "value": "003-SEGMENTO  3",
+          "label": "003-SEGMENTO  3"
+        },
+        {
+          "value": "004-SEGMENTO  4",
+          "label": "004-SEGMENTO  4"
+        },
+        {
+          "value": "005-SEGMENTO  5",
+          "label": "005-SEGMENTO  5"
+        },
+        {
+          "value": "006-SEGMENTO  6",
+          "label": "006-SEGMENTO  6"
+        },
+        {
+          "value": "007-VAREJO FISICA",
+          "label": "007-VAREJO FISICA"
+        },
+        {
+          "value": "008-SEGMENTO  8",
+          "label": "008-SEGMENTO  8"
+        },
+        {
+          "value": "009-VAREJO EMPRESA PF",
+          "label": "009-VAREJO EMPRESA PF"
+        },
+        {
+          "value": "013-SEGMENTO  13",
+          "label": "013-SEGMENTO  13"
+        },
+        {
+          "value": "014-014-CONTA APP MOBILE",
+          "label": "014-014-CONTA APP MOBILE"
+        },
+        {
+          "value": "017-PLAT EXCLUSIVE",
+          "label": "017-PLAT EXCLUSIVE"
+        },
+        {
+          "value": "021-CONTA JOVEM",
+          "label": "021-CONTA JOVEM"
+        },
+        {
+          "value": "024-BRADESCO DIGITAL",
+          "label": "024-BRADESCO DIGITAL"
+        },
+        {
+          "value": "413-PRINCIPAL LIG P3",
+          "label": "413-PRINCIPAL LIG P3"
+        },
+        {
+          "value": "030-SEGMENTO 30",
+          "label": "030-SEGMENTO 30"
+        },
+        {
+          "value": "031-BRADESCO DIGITAL 1",
+          "label": "031-BRADESCO DIGITAL 1"
+        },
+        {
+          "value": "032-SEGMENTO  32",
+          "label": "032-SEGMENTO  32"
+        },
+        {
+          "value": "033-SEGMENTO 33",
+          "label": "033-SEGMENTO 33"
+        },
+        {
+          "value": "034-SEGMENTO  34",
+          "label": "034-SEGMENTO  34"
+        },
+        {
+          "value": "036-SEGMENTO 036",
+          "label": "036-SEGMENTO 036"
+        },
+        {
+          "value": "040-SEGMENTO  40",
+          "label": "040-SEGMENTO  40"
+        },
+        {
+          "value": "041-SEGMENTO  41",
+          "label": "041-SEGMENTO  41"
+        },
+        {
+          "value": "042-SEGMENTO  42",
+          "label": "042-SEGMENTO  42"
+        },
+        {
+          "value": "043-SEGMENTO 043",
+          "label": "043-SEGMENTO 043"
+        },
+        {
+          "value": "044-SEGMENTO 044",
+          "label": "044-SEGMENTO 044"
+        },
+        {
+          "value": "046-SEGENTO 046",
+          "label": "046-SEGENTO 046"
+        },
+        {
+          "value": "047-SEGMENTO 047",
+          "label": "047-SEGMENTO 047"
+        },
+        {
+          "value": "051-CTA ESPECIAL",
+          "label": "051-CTA ESPECIAL"
+        },
+        {
+          "value": "060-CTA ESPECIAL COM NIS",
+          "label": "060-CTA ESPECIAL COM NIS"
+        },
+        {
+          "value": "061-CTA ESPECIAL",
+          "label": "061-CTA ESPECIAL"
+        },
+        {
+          "value": "065-CTA ESPECIAL COM NIS",
+          "label": "065-CTA ESPECIAL COM NIS"
+        },
+        {
+          "value": "076-EXCLUS.APP MOBILE PF",
+          "label": "076-EXCLUS.APP MOBILE PF"
+        },
+        {
+          "value": "080-SEGMENTO  080",
+          "label": "080-SEGMENTO  080"
+        },
+        {
+          "value": "421-PJ BASE",
+          "label": "421-PJ BASE"
+        },
+        {
+          "value": "099-VAREJO PF",
+          "label": "099-VAREJO PF"
+        },
+        {
+          "value": "100-PRIME 100",
+          "label": "100-PRIME 100"
+        },
+        {
+          "value": "101-PRIME 101",
+          "label": "101-PRIME 101"
+        },
+        {
+          "value": "102-SEGMENTO  102",
+          "label": "102-SEGMENTO  102"
+        },
+        {
+          "value": "103-SEGMENTO  103",
+          "label": "103-SEGMENTO  103"
+        },
+        {
+          "value": "104-SEGMENTO  104",
+          "label": "104-SEGMENTO  104"
+        },
+        {
+          "value": "105-SEGMENTO  105",
+          "label": "105-SEGMENTO  105"
+        },
+        {
+          "value": "106-SEGMENTO  106",
+          "label": "106-SEGMENTO  106"
+        },
+        {
+          "value": "107-SEGMENTO  107",
+          "label": "107-SEGMENTO  107"
+        },
+        {
+          "value": "108-SEGMENTO  108",
+          "label": "108-SEGMENTO  108"
+        },
+        {
+          "value": "109-SEGMENTO  109",
+          "label": "109-SEGMENTO  109"
+        },
+        {
+          "value": "110-SEGMENTO  110",
+          "label": "110-SEGMENTO  110"
+        },
+        {
+          "value": "111-SEGMENTO  111",
+          "label": "111-SEGMENTO  111"
+        },
+        {
+          "value": "112-SEGMENTO  112",
+          "label": "112-SEGMENTO  112"
+        },
+        {
+          "value": "113-SEGMENTO  113",
+          "label": "113-SEGMENTO  113"
+        },
+        {
+          "value": "114-SEGMENTO  114",
+          "label": "114-SEGMENTO  114"
+        },
+        {
+          "value": "115-SEGMENTO  115",
+          "label": "115-SEGMENTO  115"
+        },
+        {
+          "value": "116-PLAT PRIME 1",
+          "label": "116-PLAT PRIME 1"
+        },
+        {
+          "value": "117-PLAT PRIME",
+          "label": "117-PLAT PRIME"
+        },
+        {
+          "value": "118-SEGMENTO  118",
+          "label": "118-SEGMENTO  118"
+        },
+        {
+          "value": "119-SEGMENTO  119",
+          "label": "119-SEGMENTO  119"
+        },
+        {
+          "value": "120-SEGMENTO  120",
+          "label": "120-SEGMENTO  120"
+        },
+        {
+          "value": "121-SEGMENTO  121",
+          "label": "121-SEGMENTO  121"
+        },
+        {
+          "value": "122-SEGMENTO  122",
+          "label": "122-SEGMENTO  122"
+        },
+        {
+          "value": "123-SEGMENTO  123",
+          "label": "123-SEGMENTO  123"
+        },
+        {
+          "value": "422-PJ PLUS",
+          "label": "422-PJ PLUS"
+        },
+        {
+          "value": "124-SEGMENTO  124",
+          "label": "124-SEGMENTO  124"
+        },
+        {
+          "value": "125-SEGMENTO  125",
+          "label": "125-SEGMENTO  125"
+        },
+        {
+          "value": "126-PLAT PRIME FRANQUIA",
+          "label": "126-PLAT PRIME FRANQUIA"
+        },
+        {
+          "value": "127-SEGMENTO  127",
+          "label": "127-SEGMENTO  127"
+        },
+        {
+          "value": "128-SEGMENTO  128",
+          "label": "128-SEGMENTO  128"
+        },
+        {
+          "value": "129-SEGMENTO  129",
+          "label": "129-SEGMENTO  129"
+        },
+        {
+          "value": "130-SEGMENTO  130",
+          "label": "130-SEGMENTO  130"
+        },
+        {
+          "value": "131-SEGMENTO  131",
+          "label": "131-SEGMENTO  131"
+        },
+        {
+          "value": "132-SEGMENTO  132",
+          "label": "132-SEGMENTO  132"
+        },
+        {
+          "value": "133-CONTA DIGITAL PRIME",
+          "label": "133-CONTA DIGITAL PRIME"
+        },
+        {
+          "value": "134-SEGMENTO  134",
+          "label": "134-SEGMENTO  134"
+        },
+        {
+          "value": "135-SEGMENTO  135",
+          "label": "135-SEGMENTO  135"
+        },
+        {
+          "value": "136-SEGMENTO  136",
+          "label": "136-SEGMENTO  136"
+        },
+        {
+          "value": "137-SEGMENTO  137",
+          "label": "137-SEGMENTO  137"
+        },
+        {
+          "value": "138-SEGMENTO  138",
+          "label": "138-SEGMENTO  138"
+        },
+        {
+          "value": "139-PRIME - SEGTO 139-PF",
+          "label": "139-PRIME - SEGTO 139-PF"
+        },
+        {
+          "value": "140-SEGMENTO  140",
+          "label": "140-SEGMENTO  140"
+        },
+        {
+          "value": "141-PLAT PRIME INVEST",
+          "label": "141-PLAT PRIME INVEST"
+        },
+        {
+          "value": "143-SEGMENTO 143",
+          "label": "143-SEGMENTO 143"
+        },
+        {
+          "value": "144-SEGMENTO 144",
+          "label": "144-SEGMENTO 144"
+        },
+        {
+          "value": "146-SEGMENTO 146",
+          "label": "146-SEGMENTO 146"
+        },
+        {
+          "value": "148-PRIME-SEGTO 148 - PF",
+          "label": "148-PRIME-SEGTO 148 - PF"
+        },
+        {
+          "value": "149-PRIME PF",
+          "label": "149-PRIME PF"
+        },
+        {
+          "value": "423-PJ SUPERIOR",
+          "label": "423-PJ SUPERIOR"
+        },
+        {
+          "value": "150-PRIVATE TESTE",
+          "label": "150-PRIVATE TESTE"
+        },
+        {
+          "value": "151-PRIVATE/PRIME",
+          "label": "151-PRIVATE/PRIME"
+        },
+        {
+          "value": "152-SEGMENTO  152",
+          "label": "152-SEGMENTO  152"
+        },
+        {
+          "value": "153-SEGMENTO  153",
+          "label": "153-SEGMENTO  153"
+        },
+        {
+          "value": "154-SEGMENTO  154",
+          "label": "154-SEGMENTO  154"
+        },
+        {
+          "value": "155-SEGMENTO  155",
+          "label": "155-SEGMENTO  155"
+        },
+        {
+          "value": "156-SEGMENTO  156",
+          "label": "156-SEGMENTO  156"
+        },
+        {
+          "value": "157-SEGMENTO  157",
+          "label": "157-SEGMENTO  157"
+        },
+        {
+          "value": "158-SEGMENTO  158",
+          "label": "158-SEGMENTO  158"
+        },
+        {
+          "value": "159-SEGMENTO  159",
+          "label": "159-SEGMENTO  159"
+        },
+        {
+          "value": "160-SEGMENTO  160",
+          "label": "160-SEGMENTO  160"
+        },
+        {
+          "value": "165-SEGMENTO  166",
+          "label": "165-SEGMENTO  166"
+        },
+        {
+          "value": "166-SEGMENTO  166",
+          "label": "166-SEGMENTO  166"
+        },
+        {
+          "value": "167-SEGMENTO  167",
+          "label": "167-SEGMENTO  167"
+        },
+        {
+          "value": "200-PRIVATE",
+          "label": "200-PRIVATE"
+        },
+        {
+          "value": "201-CORPORATE TESTE",
+          "label": "201-CORPORATE TESTE"
+        },
+        {
+          "value": "202-CORPORATE SP3",
+          "label": "202-CORPORATE SP3"
+        },
+        {
+          "value": "203-CORPORATE SP4",
+          "label": "203-CORPORATE SP4"
+        },
+        {
+          "value": "204-CORPORATE 204",
+          "label": "204-CORPORATE 204"
+        },
+        {
+          "value": "209-CORPORATE MG",
+          "label": "209-CORPORATE MG"
+        },
+        {
+          "value": "220-CORPORATE",
+          "label": "220-CORPORATE"
+        },
+        {
+          "value": "240-CORPORATE EURO DESK",
+          "label": "240-CORPORATE EURO DESK"
+        },
+        {
+          "value": "249-CORP./LARGE CORP.",
+          "label": "249-CORP./LARGE CORP."
+        },
+        {
+          "value": "531-MASSIFICADO 2",
+          "label": "531-MASSIFICADO 2"
+        },
+        {
+          "value": "250-EMPRESAS",
+          "label": "250-EMPRESAS"
+        },
+        {
+          "value": "258-PRIME",
+          "label": "258-PRIME"
+        },
+        {
+          "value": "280-HIGH MIDDLE I",
+          "label": "280-HIGH MIDDLE I"
+        },
+        {
+          "value": "285-HIGH MIDDLE II",
+          "label": "285-HIGH MIDDLE II"
+        },
+        {
+          "value": "290-E. E. CONE SUL",
+          "label": "290-E. E. CONE SUL"
+        },
+        {
+          "value": "295-E. E. CONE NORTE",
+          "label": "295-E. E. CONE NORTE"
+        },
+        {
+          "value": "299-EMPRESAS",
+          "label": "299-EMPRESAS"
+        },
+        {
+          "value": "300-SEGMENTO 300",
+          "label": "300-SEGMENTO 300"
+        },
+        {
+          "value": "301-SEGMENTO 301",
+          "label": "301-SEGMENTO 301"
+        },
+        {
+          "value": "302-SEGMENTO  302 PF",
+          "label": "302-SEGMENTO  302 PF"
+        },
+        {
+          "value": "304-SEGMENTO  304",
+          "label": "304-SEGMENTO  304"
+        },
+        {
+          "value": "305-SEGMENTO  305",
+          "label": "305-SEGMENTO  305"
+        },
+        {
+          "value": "307-SEGMENTO  307",
+          "label": "307-SEGMENTO  307"
+        },
+        {
+          "value": "308-SEGMENTO  308",
+          "label": "308-SEGMENTO  308"
+        },
+        {
+          "value": "310-SEGMENTO  310 PF",
+          "label": "310-SEGMENTO  310 PF"
+        },
+        {
+          "value": "311-SEGMENTO  311",
+          "label": "311-SEGMENTO  311"
+        },
+        {
+          "value": "600-SEGMENTO 600",
+          "label": "600-SEGMENTO 600"
+        },
+        {
+          "value": "998-NAO CORRENTISTAS",
+          "label": "998-NAO CORRENTISTAS"
+        },
+        {
+          "value": "999-SEGMENTO 999",
+          "label": "999-SEGMENTO 999"
+        },
+        {
+          "value": "400-PRINCIPAL",
+          "label": "400-PRINCIPAL"
+        },
+        {
+          "value": "440-AFLUENTES PLUS",
+          "label": "440-AFLUENTES PLUS"
+        },
+        {
+          "value": "444-AFLUENTES HIGH",
+          "label": "444-AFLUENTES HIGH"
+        },
+        {
+          "value": "401-PRINCIPAL P1",
+          "label": "401-PRINCIPAL P1"
+        },
+        {
+          "value": "402-PRINCIPAL P2",
+          "label": "402-PRINCIPAL P2"
+        },
+        {
+          "value": "403-PRINCIPAL P3",
+          "label": "403-PRINCIPAL P3"
+        },
+        {
+          "value": "411-PRINCIPAL LIG P1",
+          "label": "411-PRINCIPAL LIG P1"
+        },
+        {
+          "value": "412-PRINCIPAL LIG P2",
+          "label": "412-PRINCIPAL LIG P2"
+        },
+        {
+          "value": "500-MASSIFICADO",
+          "label": "500-MASSIFICADO"
+        },
+        {
+          "value": "054-NEGOCIOS 1",
+          "label": "054-NEGOCIOS 1"
+        },
+        {
+          "value": "055-NEGOCIOS 2",
+          "label": "055-NEGOCIOS 2"
+        },
+        {
+          "value": "019-PLAT CONTABIL PRIME",
+          "label": "019-PLAT CONTABIL PRIME"
+        },
+        {
+          "value": "524-MASSIFICADO 1",
+          "label": "524-MASSIFICADO 1"
+        }
+      ]
+    },
+    "P_AMBIENTE_VINC": {
+      "source": "tdod:variableResolveDependents (changed=P_ambiente_vinc)",
+      "options": [
+        {
+          "value": "TU",
+          "label": "TU"
+        },
+        {
+          "value": "TI",
+          "label": "TI"
+        }
+      ]
+    },
+    "P_SERVICO": {
+      "source": "tdod:variableResolveDependents (changed=P_ambiente_vinc)",
+      "options": [
+        {
+          "value": "01 - CAIXA CENTRALIZADO",
+          "label": "01 - CAIXA CENTRALIZADO"
+        },
+        {
+          "value": "02 - CAIXA ATUAL CPM",
+          "label": "02 - CAIXA ATUAL CPM"
+        },
+        {
+          "value": "03 - SERVICO3 FGC EMPR",
+          "label": "03 - SERVICO3 FGC EMPR"
+        },
+        {
+          "value": "04 - SERVICO4 FGC FIRM LIG",
+          "label": "04 - SERVICO4 FGC FIRM LIG"
+        },
+        {
+          "value": "05 - DEVOLUCAO AUTOMATICA DE CHEQUE",
+          "label": "05 - DEVOLUCAO AUTOMATICA DE CHEQUE"
+        },
+        {
+          "value": "06 - ENCERRAMENTO CONTA",
+          "label": "06 - ENCERRAMENTO CONTA"
+        },
+        {
+          "value": "07 - FLEXIBILIZACAO DE TARIFA",
+          "label": "07 - FLEXIBILIZACAO DE TARIFA"
+        },
+        {
+          "value": "08 - TARIFA FACIL BRADESCO",
+          "label": "08 - TARIFA FACIL BRADESCO"
+        },
+        {
+          "value": "09 - SERVICO",
+          "label": "09 - SERVICO"
+        },
+        {
+          "value": "10 - EXTRATO CNAB - FAX/FACIL",
+          "label": "10 - EXTRATO CNAB - FAX/FACIL"
+        },
+        {
+          "value": "11 - - NAO OPTANTES BAIXA AUT.POUP.",
+          "label": "11 - - NAO OPTANTES BAIXA AUT.POUP."
+        },
+        {
+          "value": "12 - FAX FACIL",
+          "label": "12 - FAX FACIL"
+        },
+        {
+          "value": "13 - TV A CABO",
+          "label": "13 - TV A CABO"
+        },
+        {
+          "value": "14 - DVL SOBRE VINCULO__ALTERACAO",
+          "label": "14 - DVL SOBRE VINCULO__ALTERACAO"
+        },
+        {
+          "value": "15 - UNIVERSITARIA",
+          "label": "15 - UNIVERSITARIA"
+        },
+        {
+          "value": "16 - BLOQ DEB LIMINAR CPM VENCIDA",
+          "label": "16 - BLOQ DEB LIMINAR CPM VENCIDA"
+        },
+        {
+          "value": "17 - CLIENTES COM CPMF PAGO DARF",
+          "label": "17 - CLIENTES COM CPMF PAGO DARF"
+        },
+        {
+          "value": "18 - TESTE DE NAVEGACAO",
+          "label": "18 - TESTE DE NAVEGACAO"
+        },
+        {
+          "value": "19 - CONTAS PRIVATE",
+          "label": "19 - CONTAS PRIVATE"
+        },
+        {
+          "value": "20 - POUPANCA AUTOMATICA",
+          "label": "20 - POUPANCA AUTOMATICA"
+        },
+        {
+          "value": "21 - POUPANCA AUTOM./BAIXA AUTOM.",
+          "label": "21 - POUPANCA AUTOM./BAIXA AUTOM."
+        },
+        {
+          "value": "22 - C.I.E.E.",
+          "label": "22 - C.I.E.E."
+        },
+        {
+          "value": "23 - BLOQUEIO 2A LINHA EXT.-TRANSF.",
+          "label": "23 - BLOQUEIO 2A LINHA EXT.-TRANSF."
+        },
+        {
+          "value": "24 - TARIFA OPCIONAL FONE FACIL",
+          "label": "24 - TARIFA OPCIONAL FONE FACIL"
+        },
+        {
+          "value": "25 - TARIFA MOVIMENTACAO C/C BANEB",
+          "label": "25 - TARIFA MOVIMENTACAO C/C BANEB"
+        },
+        {
+          "value": "26 - CONTAS PRIVATE",
+          "label": "26 - CONTAS PRIVATE"
+        },
+        {
+          "value": "27 - COMPENSACAO ON-LINE",
+          "label": "27 - COMPENSACAO ON-LINE"
+        },
+        {
+          "value": "28 - CONSULTA DE SALDO NET EMPRESA",
+          "label": "28 - CONSULTA DE SALDO NET EMPRESA"
+        },
+        {
+          "value": "29 - BANCO POSTAL C/ POUP. AUTOMAT.",
+          "label": "29 - BANCO POSTAL C/ POUP. AUTOMAT."
+        },
+        {
+          "value": "30 - COMPENSACAO ON-LINE",
+          "label": "30 - COMPENSACAO ON-LINE"
+        },
+        {
+          "value": "31 - PRIME - PACOTES DE TARIFAS SIL",
+          "label": "31 - PRIME - PACOTES DE TARIFAS SIL"
+        },
+        {
+          "value": "32 - BNP PARIBAS-ISENTAS DE TARIFAS",
+          "label": "32 - BNP PARIBAS-ISENTAS DE TARIFAS"
+        },
+        {
+          "value": "33 - BLOQUEIO ACERTO ESTATAIS",
+          "label": "33 - BLOQUEIO ACERTO ESTATAIS"
+        },
+        {
+          "value": "34 - NAO OPTANTE CTA RELACIONAMENTO",
+          "label": "34 - NAO OPTANTE CTA RELACIONAMENTO"
+        },
+        {
+          "value": "35 - CESTAS DE SERVICOS PJ",
+          "label": "35 - CESTAS DE SERVICOS PJ"
+        },
+        {
+          "value": "36 - INIBIR DISPENSA ENVELOPE BDN",
+          "label": "36 - INIBIR DISPENSA ENVELOPE BDN"
+        },
+        {
+          "value": "37 - MILITAR",
+          "label": "37 - MILITAR"
+        },
+        {
+          "value": "38 - CESTA SALARIO",
+          "label": "38 - CESTA SALARIO"
+        },
+        {
+          "value": "39 - INTERNACIONAL",
+          "label": "39 - INTERNACIONAL"
+        },
+        {
+          "value": "40 - CAMPANHA SALARIO EM CONTA-ALT",
+          "label": "40 - CAMPANHA SALARIO EM CONTA-ALT"
+        },
+        {
+          "value": "41 - TARIFA RETENCAO",
+          "label": "41 - TARIFA RETENCAO"
+        },
+        {
+          "value": "42 - CESTA JOVEM",
+          "label": "42 - CESTA JOVEM"
+        },
+        {
+          "value": "43 - DEVOLUçãO AUTOM. SOBRE VíNCULO",
+          "label": "43 - DEVOLUçãO AUTOM. SOBRE VíNCULO"
+        },
+        {
+          "value": "44 - SERVICO 44",
+          "label": "44 - SERVICO 44"
+        },
+        {
+          "value": "45 - EXTRATO PARA DEFICIENTE VISUAL",
+          "label": "45 - EXTRATO PARA DEFICIENTE VISUAL"
+        },
+        {
+          "value": "46 - CORRENTE (SEM POUPANÇA)",
+          "label": "46 - CORRENTE (SEM POUPANÇA)"
+        },
+        {
+          "value": "47 - GOVERNO DE MINAS GERAIS",
+          "label": "47 - GOVERNO DE MINAS GERAIS"
+        },
+        {
+          "value": "48 - CLICK CONTA-CARTAO DIFERENTE",
+          "label": "48 - CLICK CONTA-CARTAO DIFERENTE"
+        },
+        {
+          "value": "49 - APLICACAO NAO PERMITIDA EM CDB",
+          "label": "49 - APLICACAO NAO PERMITIDA EM CDB"
+        },
+        {
+          "value": "50 - TESTE RAFAEL",
+          "label": "50 - TESTE RAFAEL"
+        },
+        {
+          "value": "51 - CONTA CELULAR",
+          "label": "51 - CONTA CELULAR"
+        },
+        {
+          "value": "52 - CONTAS MIGRADAS HSBC",
+          "label": "52 - CONTAS MIGRADAS HSBC"
+        },
+        {
+          "value": "53 - PRIORIZ DEBITOS POUPANCA-MP567",
+          "label": "53 - PRIORIZ DEBITOS POUPANCA-MP567"
+        },
+        {
+          "value": "54 - CONTAS DO BERJ-SEFAZ NAO CENT.",
+          "label": "54 - CONTAS DO BERJ-SEFAZ NAO CENT."
+        },
+        {
+          "value": "55 - NOVA POUPANçA - MP567",
+          "label": "55 - NOVA POUPANçA - MP567"
+        },
+        {
+          "value": "56 - NAO OPTANTE ADPOS",
+          "label": "56 - NAO OPTANTE ADPOS"
+        },
+        {
+          "value": "57 - DEPOSITARIO",
+          "label": "57 - DEPOSITARIO"
+        },
+        {
+          "value": "58 - BLOQ DE CREDITO CPF/CNPJ IRREG",
+          "label": "58 - BLOQ DE CREDITO CPF/CNPJ IRREG"
+        },
+        {
+          "value": "59 - ESPOLIO",
+          "label": "59 - ESPOLIO"
+        },
+        {
+          "value": "60 - APOSENTADOS-DESC MEDICAMENTOS",
+          "label": "60 - APOSENTADOS-DESC MEDICAMENTOS"
+        },
+        {
+          "value": "61 - SUSPENDER TRANS. 16-18",
+          "label": "61 - SUSPENDER TRANS. 16-18"
+        },
+        {
+          "value": "62 - CONTAS MIGRADAS HSBC",
+          "label": "62 - CONTAS MIGRADAS HSBC"
+        },
+        {
+          "value": "63 - PRIVATE - TOP TIER",
+          "label": "63 - PRIVATE - TOP TIER"
+        },
+        {
+          "value": "64 - CONTA GARANTIA DE OPERAçõES",
+          "label": "64 - CONTA GARANTIA DE OPERAçõES"
+        },
+        {
+          "value": "65 - PARTIDO POLITICO",
+          "label": "65 - PARTIDO POLITICO"
+        },
+        {
+          "value": "66 - PARCERIA AVON",
+          "label": "66 - PARCERIA AVON"
+        },
+        {
+          "value": "67 - CONTAS CELULAR",
+          "label": "67 - CONTAS CELULAR"
+        },
+        {
+          "value": "68 - BANCOS NO EXTERIOR",
+          "label": "68 - BANCOS NO EXTERIOR"
+        },
+        {
+          "value": "69 - NEXT MAGIA",
+          "label": "69 - NEXT MAGIA"
+        },
+        {
+          "value": "70 - NEXT TEEN",
+          "label": "70 - NEXT TEEN"
+        },
+        {
+          "value": "71 - CONTAS MEI",
+          "label": "71 - CONTAS MEI"
+        },
+        {
+          "value": "72 - FUNDO PARTIDARIO",
+          "label": "72 - FUNDO PARTIDARIO"
+        },
+        {
+          "value": "73 - FUNDO ESPECIAL FINAN. CAMPANHA",
+          "label": "73 - FUNDO ESPECIAL FINAN. CAMPANHA"
+        },
+        {
+          "value": "74 - PARCERIA CAASP",
+          "label": "74 - PARCERIA CAASP"
+        },
+        {
+          "value": "75 - ABERTURA DE CONTAS VIA APP",
+          "label": "75 - ABERTURA DE CONTAS VIA APP"
+        },
+        {
+          "value": "76 - EXCLUSIVE APP ABERTURA DE CTA",
+          "label": "76 - EXCLUSIVE APP ABERTURA DE CTA"
+        },
+        {
+          "value": "77 - SUMARIZACAO NO EXTRATO PIX",
+          "label": "77 - SUMARIZACAO NO EXTRATO PIX"
+        },
+        {
+          "value": "78 - CONTA FUNDEB",
+          "label": "78 - CONTA FUNDEB"
+        },
+        {
+          "value": "79 - NEXT-MIGRAÇÃO",
+          "label": "79 - NEXT-MIGRAÇÃO"
+        },
+        {
+          "value": "80 - TESTE CORRECAO HEXA 80",
+          "label": "80 - TESTE CORRECAO HEXA 80"
+        },
+        {
+          "value": "81 - TESTE CORRECAO HEXA 78",
+          "label": "81 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "82 - TESTE CORRECAO HEXA 78",
+          "label": "82 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "83 - TESTE CORRECAO HEXA 78",
+          "label": "83 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "84 - TESTE CORRECAO HEXA 78",
+          "label": "84 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "85 - TESTE CORRECAO HEXA 78",
+          "label": "85 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "86 - TESTE CORRECAO HEXA 78",
+          "label": "86 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "87 - TESTE CORRECAO HEXA 78",
+          "label": "87 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "88 - TESTE CORRECAO HEXA 78",
+          "label": "88 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "89 - TESTE CORRECAO HEXA 78",
+          "label": "89 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "90 - TESTE CORRECAO HEXA 78",
+          "label": "90 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "91 - TESTE CORRECAO HEXA 78",
+          "label": "91 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "92 - TESTE CORRECAO HEXA 78",
+          "label": "92 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "93 - TESTE CORRECAO HEXA 78",
+          "label": "93 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "94 - TESTE CORRECAO HEXA 78",
+          "label": "94 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "95 - TESTE CORRECAO HEXA 78",
+          "label": "95 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "96 - TESTE CORRECAO HEXA 78",
+          "label": "96 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "97 - TESTE CORRECAO HEXA 78",
+          "label": "97 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "98 - TESTE CORRECAO HEXA 78",
+          "label": "98 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "value": "99 - TESTE",
+          "label": "99 - TESTE"
+        }
+      ]
+    },
+    "P_PRODUTO": {
+      "source": "tdod:variableResolveDependents (changed=P_ambiente_vinc)",
+      "options": [
+        {
+          "value": "00000111 - TT",
+          "label": "00000111 - TT"
+        },
+        {
+          "value": "00000211 - VOLUMETRIA",
+          "label": "00000211 - VOLUMETRIA"
+        },
+        {
+          "value": "00111111 - TT",
+          "label": "00111111 - TT"
+        },
+        {
+          "value": "00800111 - TT",
+          "label": "00800111 - TT"
+        },
+        {
+          "value": "00800211 - VOLUMETRIA",
+          "label": "00800211 - VOLUMETRIA"
+        },
+        {
+          "value": "00800311 - TT",
+          "label": "00800311 - TT"
+        },
+        {
+          "value": "00800411 - VOLUMETRIA",
+          "label": "00800411 - VOLUMETRIA"
+        },
+        {
+          "value": "10111111 - VOLUMETRIA",
+          "label": "10111111 - VOLUMETRIA"
+        }
+      ]
+    }
+  },
+  "probes": {
+    "resolveDependents_p_ambiente_gerar_conta": {
+      "status": 200,
+      "sample": [
+        {
+          "name": "P_AMBIENTE_GERAR_CONTA",
+          "preResolveError": "",
+          "preResolveValue": "PDB204P - TU,PCM2AB  - NOVO TI",
+          "value": "PDB204P - - - TU"
+        },
+        {
+          "name": "P_TIPO_JVL",
+          "preResolveError": "",
+          "preResolveValue": "'NV'",
+          "value": "'NV'"
+        },
+        {
+          "name": "P_SEGMENTOCONTACORRETEPF",
+          "preResolveError": "",
+          "preResolveValue": "000-CLIENTE CLASSIC,001-VAREJO - SEGTO 1-PF,002-VAREJO EXCLUSIVE PF,003-SEGMENTO  3,004-SEGMENTO  4,005-SEGMENTO  5,006-SEGMENTO  6,007-VAREJO FISICA,008-SEGMENTO  8,009-VAREJO EMPRESA PF,013-SEGMENTO  13,014-014-CONTA APP MOBILE,017-PLAT EXCLUSIVE,021-CONTA JOVEM,024-BRADESCO DIGITAL,413-PRINCIPAL LIG P3,030-SEGMENTO 30,031-BRADESCO DIGITAL 1,032-SEGMENTO  32,033-SEGMENTO 33,034-SEGMENTO  34,036-SEGMENTO 036,040-SEGMENTO  40,041-SEGMENTO  41,042-SEGMENTO  42,043-SEGMENTO 043,044-SEGMENTO 044,046-SEGENTO 046,047-SEGMENTO 047,051-CTA ESPECIAL,060-CTA ESPECIAL COM NIS,061-CTA ESPECIAL,065-CTA ESPECIAL COM NIS,076-EXCLUS.APP MOBILE PF,080-SEGMENTO  080,421-PJ BASE,099-VAREJO PF,100-PRIME 100,101-PRIME 101,102-SEGMENTO  102,103-SEGMENTO  103,104-SEGMENTO  104,105-SEGMENTO  105,106-SEGMENTO  106,107-SEGMENTO  107,108-SEGMENTO  108,109-SEGMENTO  109,110-SEGMENTO  110,111-SEGMENTO  111,112-SEGMENTO  112,113-SEGMENTO  113,114-SEGMENTO  114,115-SEGMENTO  115,116-PLAT PRIME 1,117-PLAT PRIME,118-SEGMENTO  118,119-SEGMENTO  119,120-SEGMENTO  120,121-SEGMENTO  121,122-SEGMENTO  122,123-SEGMENTO  123,422-PJ PLUS,124-SEGMENTO  124,125-SEGMENTO  125,126-PLAT PRIME FRANQUIA,127-SEGMENTO  127,128-SEGMENTO  128,129-SEGMENTO  129,130-SEGMENTO  130,131-SEGMENTO  131,132-SEGMENTO  132,133-CONTA DIGITAL PRIME,134-SEGMENTO  134,135-SEGMENTO  135,136-SEGMENTO  136,137-SEGMENTO  137,138-SEGMENTO  138,139-PRIME - SEGTO 139-PF,140-SEGMENTO  140,141-PLAT PRIME INVEST,143-SEGMENTO 143,144-SEGMENTO 144,146-SEGMENTO 146,148-PRIME-SEGTO 148 - PF,149-PRIME PF,423-PJ SUPERIOR,150-PRIVATE TESTE,151-PRIVATE/PRIME,152-SEGMENTO  152,153-SEGMENTO  153,154-SEGMENTO  154,155-SEGMENTO  155,156-SEGMENTO  156,157-SEGMENTO  157,158-SEGMENTO  158,159-SEGMENTO  159,160-SEGMENTO  160,165-SEGMENTO  166,166-SEGMENTO  166,167-SEGMENTO  167,200-PRIVATE,201-CORPORATE TESTE,202-CORPORATE SP3,203-CORPORATE SP4,204-CORPORATE 204,209-CORPORATE MG,220-CORPORATE,240-CORPORATE EURO DESK,249-CORP./LARGE CORP.,531-MASSIFICADO 2,250-EMPRESAS,258-PRIME,280-HIGH MIDDLE I,285-HIGH MIDDLE II,290-E. E. CONE SUL,295-E. E. CONE NORTE,299-EMPRESAS,300-SEGMENTO 300,301-SEGMENTO 301,302-SEGMENTO  302 PF,304-SEGMENTO  304,305-SEGMENTO  305,307-SEGMENTO  307,308-SEGMENTO  308,310-SEGMENTO  310 PF,311-SEGMENTO  311,600-SEGMENTO 600,998-NAO CORRENTISTAS,999-SEGMENTO 999,400-PRINCIPAL,440-AFLUENTES PLUS,444-AFLUENTES HIGH,401-PRINCIPAL P1,402-PRINCIPAL P2,403-PRINCIPAL P3,411-PRINCIPAL LIG P1,412-PRINCIPAL LIG P2,500-MASSIFICADO,054-NEGOCIOS 1,055-NEGOCIOS 2,019-PLAT CONTABIL PRIME,524-MASSIFICADO 1",
+          "value": "000-CLIENTE CLASSIC"
+        }
+      ]
+    },
+    "segmentoPF": {
+      "name": "P_SEGMENTOCONTACORRETEPF",
+      "preResolveError": "",
+      "preResolveValue": "000-CLIENTE CLASSIC,001-VAREJO - SEGTO 1-PF,002-VAREJO EXCLUSIVE PF,003-SEGMENTO  3,004-SEGMENTO  4,005-SEGMENTO  5,006-SEGMENTO  6,007-VAREJO FISICA,008-SEGMENTO  8,009-VAREJO EMPRESA PF,013-SEGMENTO  13,014-014-CONTA APP MOBILE,017-PLAT EXCLUSIVE,021-CONTA JOVEM,024-BRADESCO DIGITAL,413-PRINCIPAL LIG P3,030-SEGMENTO 30,031-BRADESCO DIGITAL 1,032-SEGMENTO  32,033-SEGMENTO 33,034-SEGMENTO  34,036-SEGMENTO 036,040-SEGMENTO  40,041-SEGMENTO  41,042-SEGMENTO  42,043-SEGMENTO 043,044-SEGMENTO 044,046-SEGENTO 046,047-SEGMENTO 047,051-CTA ESPECIAL,060-CTA ESPECIAL COM NIS,061-CTA ESPECIAL,065-CTA ESPECIAL COM NIS,076-EXCLUS.APP MOBILE PF,080-SEGMENTO  080,421-PJ BASE,099-VAREJO PF,100-PRIME 100,101-PRIME 101,102-SEGMENTO  102,103-SEGMENTO  103,104-SEGMENTO  104,105-SEGMENTO  105,106-SEGMENTO  106,107-SEGMENTO  107,108-SEGMENTO  108,109-SEGMENTO  109,110-SEGMENTO  110,111-SEGMENTO  111,112-SEGMENTO  112,113-SEGMENTO  113,114-SEGMENTO  114,115-SEGMENTO  115,116-PLAT PRIME 1,117-PLAT PRIME,118-SEGMENTO  118,119-SEGMENTO  119,120-SEGMENTO  120,121-SEGMENTO  121,122-SEGMENTO  122,123-SEGMENTO  123,422-PJ PLUS,124-SEGMENTO  124,125-SEGMENTO  125,126-PLAT PRIME FRANQUIA,127-SEGMENTO  127,128-SEGMENTO  128,129-SEGMENTO  129,130-SEGMENTO  130,131-SEGMENTO  131,132-SEGMENTO  132,133-CONTA DIGITAL PRIME,134-SEGMENTO  134,135-SEGMENTO  135,136-SEGMENTO  136,137-SEGMENTO  137,138-SEGMENTO  138,139-PRIME - SEGTO 139-PF,140-SEGMENTO  140,141-PLAT PRIME INVEST,143-SEGMENTO 143,144-SEGMENTO 144,146-SEGMENTO 146,148-PRIME-SEGTO 148 - PF,149-PRIME PF,423-PJ SUPERIOR,150-PRIVATE TESTE,151-PRIVATE/PRIME,152-SEGMENTO  152,153-SEGMENTO  153,154-SEGMENTO  154,155-SEGMENTO  155,156-SEGMENTO  156,157-SEGMENTO  157,158-SEGMENTO  158,159-SEGMENTO  159,160-SEGMENTO  160,165-SEGMENTO  166,166-SEGMENTO  166,167-SEGMENTO  167,200-PRIVATE,201-CORPORATE TESTE,202-CORPORATE SP3,203-CORPORATE SP4,204-CORPORATE 204,209-CORPORATE MG,220-CORPORATE,240-CORPORATE EURO DESK,249-CORP./LARGE CORP.,531-MASSIFICADO 2,250-EMPRESAS,258-PRIME,280-HIGH MIDDLE I,285-HIGH MIDDLE II,290-E. E. CONE SUL,295-E. E. CONE NORTE,299-EMPRESAS,300-SEGMENTO 300,301-SEGMENTO 301,302-SEGMENTO  302 PF,304-SEGMENTO  304,305-SEGMENTO  305,307-SEGMENTO  307,308-SEGMENTO  308,310-SEGMENTO  310 PF,311-SEGMENTO  311,600-SEGMENTO 600,998-NAO CORRENTISTAS,999-SEGMENTO 999,400-PRINCIPAL,440-AFLUENTES PLUS,444-AFLUENTES HIGH,401-PRINCIPAL P1,402-PRINCIPAL P2,403-PRINCIPAL P3,411-PRINCIPAL LIG P1,412-PRINCIPAL LIG P2,500-MASSIFICADO,054-NEGOCIOS 1,055-NEGOCIOS 2,019-PLAT CONTABIL PRIME,524-MASSIFICADO 1",
+      "value": "000-CLIENTE CLASSIC"
+    },
+    "resolveDependents_P_ambiente_vinc": {
+      "status": 200,
+      "sample": [
+        {
+          "name": "P_AMBIENTE_VINC",
+          "preResolveError": "",
+          "preResolveValue": "TU,TI",
+          "value": "TU"
+        },
+        {
+          "name": "P_SERVICO",
+          "preResolveError": "",
+          "preResolveValue": "01 - CAIXA CENTRALIZADO            ,02 - CAIXA ATUAL CPM               ,03 - SERVICO3 FGC EMPR             ,04 - SERVICO4 FGC FIRM LIG         ,05 - DEVOLUCAO AUTOMATICA DE CHEQUE,06 - ENCERRAMENTO CONTA            ,07 - FLEXIBILIZACAO DE TARIFA      ,08 - TARIFA FACIL BRADESCO         ,09 - SERVICO                       ,10 - EXTRATO CNAB - FAX/FACIL      ,11 - - NAO OPTANTES BAIXA AUT.POUP.,12 - FAX FACIL                     ,13 - TV A CABO                     ,14 - DVL SOBRE VINCULO__ALTERACAO  ,15 - UNIVERSITARIA                 ,16 - BLOQ DEB LIMINAR CPM VENCIDA  ,17 - CLIENTES COM CPMF PAGO DARF   ,18 - TESTE DE NAVEGACAO            ,19 - CONTAS PRIVATE                ,20 - POUPANCA AUTOMATICA           ,21 - POUPANCA AUTOM./BAIXA AUTOM.  ,22 - C.I.E.E.                      ,23 - BLOQUEIO 2A LINHA EXT.-TRANSF.,24 - TARIFA OPCIONAL FONE FACIL    ,25 - TARIFA MOVIMENTACAO C/C BANEB ,26 - CONTAS PRIVATE                ,27 - COMPENSACAO ON-LINE           ,28 - CONSULTA DE SALDO NET EMPRESA ,29 - BANCO POSTAL C/ POUP. AUTOMAT.,30 - COMPENSACAO ON-LINE           ,31 - PRIME - PACOTES DE TARIFAS SIL,32 - BNP PARIBAS-ISENTAS DE TARIFAS,33 - BLOQUEIO ACERTO ESTATAIS      ,34 - NAO OPTANTE CTA RELACIONAMENTO,35 - CESTAS DE SERVICOS PJ         ,36 - INIBIR DISPENSA ENVELOPE BDN  ,37 - MILITAR                       ,38 - CESTA SALARIO                 ,39 - INTERNACIONAL                 ,40 - CAMPANHA SALARIO EM CONTA-ALT ,41 - TARIFA RETENCAO               ,42 - CESTA JOVEM                   ,43 - DEVOLUçãO AUTOM. SOBRE VíNCULO,44 - SERVICO 44                    ,45 - EXTRATO PARA DEFICIENTE VISUAL,46 - CORRENTE (SEM POUPANÇA)       ,47 - GOVERNO DE MINAS GERAIS       ,48 - CLICK CONTA-CARTAO DIFERENTE  ,49 - APLICACAO NAO PERMITIDA EM CDB,50 - TESTE RAFAEL                  ,51 - CONTA CELULAR                 ,52 - CONTAS MIGRADAS HSBC          ,53 - PRIORIZ DEBITOS POUPANCA-MP567,54 - CONTAS DO BERJ-SEFAZ NAO CENT.,55 - NOVA POUPANçA - MP567         ,56 - NAO OPTANTE ADPOS             ,57 - DEPOSITARIO                   ,58 - BLOQ DE CREDITO CPF/CNPJ IRREG,59 - ESPOLIO                       ,60 - APOSENTADOS-DESC MEDICAMENTOS ,61 - SUSPENDER TRANS. 16-18        ,62 - CONTAS MIGRADAS HSBC          ,63 - PRIVATE - TOP TIER            ,64 - CONTA GARANTIA DE OPERAçõES   ,65 - PARTIDO POLITICO              ,66 - PARCERIA AVON                 ,67 - CONTAS CELULAR                ,68 - BANCOS NO EXTERIOR            ,69 - NEXT MAGIA                    ,70 - NEXT TEEN                     ,71 - CONTAS MEI                    ,72 - FUNDO PARTIDARIO              ,73 - FUNDO ESPECIAL FINAN. CAMPANHA,74 - PARCERIA CAASP                ,75 - ABERTURA DE CONTAS VIA APP    ,76 - EXCLUSIVE APP ABERTURA DE CTA ,77 - SUMARIZACAO NO EXTRATO PIX    ,78 - CONTA FUNDEB                  ,79 - NEXT-MIGRAÇÃO                 ,80 - TESTE CORRECAO HEXA 80        ,81 - TESTE CORRECAO HEXA 78        ,82 - TESTE CORRECAO HEXA 78        ,83 - TESTE CORRECAO HEXA 78        ,84 - TESTE CORRECAO HEXA 78        ,85 - TESTE CORRECAO HEXA 78        ,86 - TESTE CORRECAO HEXA 78        ,87 - TESTE CORRECAO HEXA 78        ,88 - TESTE CORRECAO HEXA 78        ,89 - TESTE CORRECAO HEXA 78        ,90 - TESTE CORRECAO HEXA 78        ,91 - TESTE CORRECAO HEXA 78        ,92 - TESTE CORRECAO HEXA 78        ,93 - TESTE CORRECAO HEXA 78        ,94 - TESTE CORRECAO HEXA 78        ,95 - TESTE CORRECAO HEXA 78        ,96 - TESTE CORRECAO HEXA 78        ,97 - TESTE CORRECAO HEXA 78        ,98 - TESTE CORRECAO HEXA 78        ,99 - TESTE                         ",
+          "value": "000 - TESTE CORRECAO HEXA 78"
+        },
+        {
+          "name": "P_PRODUTO",
+          "preResolveError": "",
+          "preResolveValue": "00000111 - TT                            ,00000211 - VOLUMETRIA                    ,00111111 - TT                            ,00800111 - TT                            ,00800211 - VOLUMETRIA                    ,00800311 - TT                            ,00800411 - VOLUMETRIA                    ,10111111 - VOLUMETRIA                    ",
+          "value": "SIM  BLOQUEIO LIMINAR CPMF VENCIDA"
+        }
+      ]
+    }
+  },
+  "notes": [
+    "This tool probes TDOD variables and tries to identify dropdown-like variables.",
+    "Options are resolved by: (a) parsing @aslist(@list(...))@ locally, (b) calling TDOD variablesMultipleVerification for sql/exec-based LOVs."
+  ]
+}

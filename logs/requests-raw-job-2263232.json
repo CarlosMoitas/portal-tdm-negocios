@@ -1,0 +1,90 @@
+{
+  "jobPubParams": {
+    "scheduledDateTimeInMillisec": "2026-07-10T13:14:11.959Z",
+    "almjobs": [],
+    "rallyJobs": [],
+    "jobParams": [],
+    "publishJobs": [
+      {
+        "batchEngineThread": "ANY",
+        "dataSourceProfile": "DB204P",
+        "dataTargetProfile": "DB204P",
+        "description": "",
+        "jobTitle": "Group Job",
+        "levelID": 3309,
+        "publishVariables": [
+          {
+            "name": "p_ambiente_gerar_conta",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "PDB204P - TU"
+          },
+          {
+            "name": "p_SegmentoContaCorretePF",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "000-CLIENTE CLASSIC"
+          },
+          {
+            "name": "p_agencia",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "3995"
+          },
+          {
+            "name": "p_cpf",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "0"
+          },
+          {
+            "name": "p_qtdcontas_ger",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "1"
+          },
+          {
+            "name": "p_projeto_jira",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "CPTDM-CORPORATIVO | TDM"
+          },
+          {
+            "name": "p_tp_disp",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "SEM DISPOSITIVO"
+          }
+        ],
+        "seq": 1,
+        "vtfnodeDesc": "02 - Conta Corrente PF",
+        "vtfnodeID": "11020",
+        "vtfnodeName": "02 - Conta Corrente PF",
+        "iterations": 1,
+        "csvDelimiter": null,
+        "csvQuotationMarks": null,
+        "configurationId": 2982
+      }
+    ],
+    "testMatches": [],
+    "exportJobs": [],
+    "scheduledDt": "2026-07-10T13:14:11.959Z",
+    "selfServiceEmailMandate": false,
+    "email": "carlos.andremoitas@emeal.nttdata.com",
+    "globalThreadName": "ANY",
+    "scheduledDateTimeInMillis": 1783689251959,
+    "currentDay": 10,
+    "currentMonth": 7,
+    "currentYear": 2026,
+    "globalSourceConnection": "DB204P",
+    "globalTargetConnection": "DB204P",
+    "jobSubmissionOrder": "0",
+    "jobTitle": "Contas Correntes - PF Data Request",
+    "username": "m605128"
+  },
+  "dataDesign": {
+    "projectID": 2476,
+    "versionID": 2477
+  },
+  "advancedToggleFlag": true
+}

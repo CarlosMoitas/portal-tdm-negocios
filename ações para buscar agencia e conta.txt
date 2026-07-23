@@ -1,0 +1,57 @@
+
+Project 2476 | Version 2477 | Abertura de Contas 
+
+Abrir o arquivo .zip baixado com o ID gerado no request
+Abrir o arquivo dentro do .zip baixado
+
+
+Abrir o arquivo .zip gerado com o ID do request na pasta job
+Buscar e abrir o arquivo que esta dentro do zip com o nome abaixo
+
+    id do request
+Job_2351980_Data_Pool_Abertura de Conta Corrente PF_TI2.log
+
+Localizar dentro do arquivo as linhas abaixo e recuperar os valores (3995 e 531323) esses valores mudam de acordo com o job gerado abaixo um exemplo:
+
+TCTRL_MGRAC_CVIVE             	CAG_BCRIA_CVIVE               	2	3995                          
+TCTRL_MGRAC_CVIVE             	CCTA_BCRIA_CVIVE              	2	531323 
+
+
+3995 que é a agencia informada na tela (formulário) para gerar o request (payload)
+531323 é o valor da conta gerada pelo TDM
+
+Esses valores serão diferentes em arquivos diferentes portanto seria prudente buscar o primero numero depois do ultimo número que esta na linha
+por exemplo na linha:
+TCTRL_MGRAC_CVIVE             	CAG_BCRIA_CVIVE               	2	3995
+Antes do numero que eu quero que é a agencia. O ultimo numero é o 2 portanto o que esta na frente 2 é o numero a ser recuperado no caso 3995
+
+O mesmo para a linha de baixo
+TCTRL_MGRAC_CVIVE             	CCTA_BCRIA_CVIVE              	2	531323 
+Antes do numero que eu quero que é a conta. O ultimo numero é o 2 portanto o que esta na frente do 2 é o numero a ser recuperado no caso 531323
+
+Esses valores devem ser armazenados em variáveis pois vamos usa-los na tela seguinte que é a validação da conta criada em nosso processo.
+
+Avalie se é mais fácil guardar a agencia que é o numero digitado na tela (formulario) e guardado no json que esta no payload gerado no inicio do processo . Abaixo parte que esta a agencia no json:
+ {
+            "name": "p_agencia",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "3995"
+          },
+Por enquanto é isso que devemos fazer antes de dar o próximo passo
+
+Projeto: Contas Versão 1.0
+Card: Habilitar Conta MA
+"clobID": 7330,
+    "description": null,
+    "id": 959,
+    "levelID": 3866,
+    "name": "Habilitar Conta MA",
+    "projectID": 3862,
+    "versionID": 3863,
+Na tela escolher Default Values no radio check
+Na tela clicar no botão 
+Habilitar MA NOVO TI ou Habilitar MA TU (para escolher a opção ela deve ser a escolhida no momento da Abertura de Conta se foi em TU Escolher Habilitar MA TU
+se foi criada a conta no processo anterior em TI clicar no botão Habilitar MA Novo TI
+
+

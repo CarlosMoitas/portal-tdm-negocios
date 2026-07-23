@@ -1,0 +1,19 @@
+{
+  "levelID": 3309,
+  "vtfnodeID": "11020",
+  "vtfnodeName": "02 - Conta Corrente PF",
+  "configurationId": 2982,
+  "projectID": 2476,
+  "versionID": 2477,
+  "username": "m605128",
+  "email": "carlos.andremoitas@emeal.nttdata.com",
+  "parameters": {
+    "p_ambiente_gerar_conta": "PDB204P - TU",
+    "p_SegmentoContaCorretePF": "000-CLIENTE CLASSIC",
+    "p_agencia": "3995",
+    "p_cpf": "0",
+    "p_qtdcontas_ger": "1",
+    "p_projeto_jira": "CPTDM-CORPORATIVO | TDM",
+    "p_tp_disp": "SEM DISPOSITIVO"
+  }
+}

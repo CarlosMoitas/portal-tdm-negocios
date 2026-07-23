@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS tdm_portal_executions (id SERIAL PRIMARY KEY, user_id VARCHAR(50) NOT NULL, project_id BIGINT NOT NULL, version_id BIGINT NOT NULL, catalog_id BIGINT NOT NULL, catalog_name VARCHAR(255) NOT NULL, parameters JSONB NOT NULL, generated_data JSONB, status VARCHAR(50) DEFAULT 'RUNNING', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);

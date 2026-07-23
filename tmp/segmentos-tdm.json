@@ -1,0 +1,14 @@
+{
+  "fetchedAt": "2026-07-10T15:21:34.337Z",
+  "baseUrl": "https://10.198.2.185:8443",
+  "endpointPath": "/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P%2B-%2B-%2B-%2BTU",
+  "segmento": {
+    "name": "P_SEGMENTOCONTACORRETEPF",
+    "preResolveError": "",
+    "preResolveValue": "ERROR: Error resolving list definition",
+    "value": "000-CLIENTE CLASSIC"
+  },
+  "items": [
+    "ERROR: Error resolving list definition"
+  ]
+}
