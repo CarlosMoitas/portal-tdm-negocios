@@ -6,8 +6,14 @@ import https from "https";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { execFile } from "child_process";
+import { promisify } from "util";
 
 dotenv.config();
+
+console.log("[gateway-env] cwd=", process.cwd());
+console.log("[gateway-env] TDM_BASE_URL=", process.env.TDM_BASE_URL);
+console.log("[gateway-env] TDM_USERNAME=", process.env.TDM_USERNAME);
 
 const app = express();
 app.use(cors());
@@ -36,6 +42,7 @@ const PROJECT_ROOT_DIR = path.resolve(GATEWAY_DIR, "..", "..");
 const ROOT_LOGS_DIR = path.join(PROJECT_ROOT_DIR, "logs");
 const ROOT_JOB_DIR = path.join(PROJECT_ROOT_DIR, "job");
 const ROOT_MA_LOGS_DIR = path.join(ROOT_LOGS_DIR, "habilitar-conta-ma");
+const execFileAsync = promisify(execFile);
 
 let cachedBearerToken = null;
 let cachedBearerTokenAtMs = 0;
@@ -296,6 +303,79 @@ async function fetchJobDetails(jobId) {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function extractContaInfoFromArtifactZip(jobZipPath) {
+  const pythonScript = `
+import json
+import re
+import sys
+import zipfile
+
+
+// Busca o arquivo lo LOG
+zip_path = sys.argv[1]
+target_name = 'Action_38_1_Workflow.log'
+response_line = None
+
+with zipfile.ZipFile(zip_path, 'r') as zf:
+    names = zf.namelist()
+    target = next((name for name in names if name.endswith(target_name)), None)
+    if not target:
+        print(json.dumps({
+            "found": False,
+            "reason": f"Arquivo {target_name} não encontrado dentro do ZIP.",
+            "zipEntries": names[:200]
+        }))
+        sys.exit(0)
+
+    raw = zf.read(target).decode('utf-8', errors='ignore')
+    for line in raw.splitlines():
+        if 'response.Content:' in line and 'Agencia' in line and 'Nova Conta' in line:
+            response_line = line.strip()
+
+if not response_line:
+    print(json.dumps({
+        "found": False,
+        "reason": "Nenhuma linha com Agencia e Nova Conta foi encontrada no log.",
+        "targetFile": target
+    }))
+    sys.exit(0)
+
+agencia_match = re.search(r'\"Agencia\":\"(\\d+)\"', response_line)
+conta_match = re.search(r'\"Nova Conta\":\"(\\d+)\"', response_line)
+
+print(json.dumps({
+    "found": bool(agencia_match and conta_match),
+    "targetFile": target,
+    "line": response_line,
+    "agencia": agencia_match.group(1) if agencia_match else None,
+    "conta": conta_match.group(1) if conta_match else None
+}))
+`;
+
+  const { stdout, stderr } = await execFileAsync("python", ["-c", pythonScript, jobZipPath], {
+    cwd: PROJECT_ROOT_DIR,
+    windowsHide: true,
+    maxBuffer: 1024 * 1024 * 10,
+  });
+
+  const rawOutput = String(stdout || "").trim();
+  if (!rawOutput) {
+    return {
+      found: false,
+      reason: "Extractor não retornou saída.",
+      stderr: String(stderr || "").trim() || null,
+      zipPath: jobZipPath,
+    };
+  }
+
+  const parsed = JSON.parse(rawOutput);
+  return {
+    ...parsed,
+    zipPath: path.relative(PROJECT_ROOT_DIR, jobZipPath).replaceAll("\\\\", "/"),
+    stderr: String(stderr || "").trim() || null,
+  };
 }
 
 async function waitForJobAndResolveChild(jobId, { maxAttempts = 24, delayMs = 5000 } = {}) {
@@ -964,6 +1044,42 @@ app.get("/api/jobs/:jobId/status", async (req, res) => {
   }
 });
 
+async function downloadArtifactToRequestJobZip(parentJobId, effectiveJobId) {
+  ensureDir(ROOT_JOB_DIR);
+
+  const artifactUrl = `${TDM_BASE_URL}/TDMJobService/api/ca/v1/jobs/${effectiveJobId}/actions/downloadArtifact`;
+  console.log("[download-artifact] POST", artifactUrl);
+
+  const artifactResponse = await tdmRequest({
+    method: "POST",
+    url: artifactUrl,
+    headers: {
+      Accept: "application/octet-stream, application/zip, */*",
+    },
+    responseType: "arraybuffer",
+  });
+
+  if (artifactResponse.status < 200 || artifactResponse.status >= 300) {
+    throw new Error(
+      `TDM retornou erro ao baixar artefato (status ${artifactResponse.status})`
+    );
+  }
+
+  const artifactBuffer = normalizeArtifactBuffer(artifactResponse.data);
+  const requestZipPath = path.join(ROOT_JOB_DIR, `job-${parentJobId}.zip`);
+  fs.writeFileSync(requestZipPath, artifactBuffer);
+
+  if (Number(effectiveJobId) !== Number(parentJobId)) {
+    const effectiveZipPath = path.join(ROOT_JOB_DIR, `job-${effectiveJobId}.zip`);
+    fs.writeFileSync(effectiveZipPath, artifactBuffer);
+  }
+
+  return {
+    requestZipPath,
+    sizeBytes: fs.statSync(requestZipPath).size,
+  };
+}
+
 app.post("/api/jobs/:jobId/download-artifact", async (req, res) => {
   try {
     const { jobId } = req.params;
@@ -998,36 +1114,10 @@ app.post("/api/jobs/:jobId/download-artifact", async (req, res) => {
       });
     }
 
-    ensureDir(ROOT_JOB_DIR);
-
-    const artifactUrl = `${TDM_BASE_URL}/TDMJobService/api/ca/v1/jobs/${effectiveJobId}/actions/downloadArtifact`;
-    console.log("[download-artifact] POST", artifactUrl);
-
-    const artifactResponse = await tdmRequest({
-      method: "POST",
-      url: artifactUrl,
-      headers: {
-        Accept: "application/octet-stream, application/zip, */*",
-      },
-      responseType: "arraybuffer",
-    });
-
-    if (artifactResponse.status < 200 || artifactResponse.status >= 300) {
-      return res.status(502).json({
-        message: "TDM retornou erro ao baixar artefato",
-        status: artifactResponse.status,
-        requestedJobId: Number(jobId),
-        effectiveJobId,
-        data:
-          Buffer.isBuffer(artifactResponse.data)
-            ? artifactResponse.data.toString("utf8")
-            : artifactResponse.data,
-      });
-    }
-
-    const artifactBuffer = normalizeArtifactBuffer(artifactResponse.data);
-    const zipPath = path.join(ROOT_JOB_DIR, `job-${effectiveJobId}.zip`);
-    fs.writeFileSync(zipPath, artifactBuffer);
+    const { requestZipPath, sizeBytes } = await downloadArtifactToRequestJobZip(
+      Number(jobId),
+      effectiveJobId
+    );
 
     ensureDir(ROOT_LOGS_DIR);
     fs.writeFileSync(
@@ -1051,9 +1141,11 @@ app.post("/api/jobs/:jobId/download-artifact", async (req, res) => {
       childJobId: childJob?.jobId ? Number(childJob.jobId) : null,
       status: effectiveJobData?.status || null,
       parentStatus: parentJobData?.status || null,
-      savedZipFile: `job/job-${effectiveJobId}.zip`,
+      savedZipFile: `job/job-${jobId}.zip`,
+      effectiveSavedZipFile: `job/job-${effectiveJobId}.zip`,
       artifactLocation: effectiveJobData?.artifactLocation || null,
-      sizeBytes: fs.statSync(zipPath).size,
+      sizeBytes,
+      extractedFromZipFile: path.relative(PROJECT_ROOT_DIR, requestZipPath).replaceAll("\\", "/"),
     });
   } catch (error) {
     console.error("[download-artifact] error:", error?.response?.data || error.message);
@@ -1189,10 +1281,10 @@ app.post("/api/requests/submit-and-download", async (req, res) => {
       });
     }
 
-    ensureDir(ROOT_JOB_DIR);
-    const artifactBuffer = normalizeArtifactBuffer(artifactResponse.data);
-    const zipPath = path.join(ROOT_JOB_DIR, `job-${effectiveJobId}.zip`);
-    fs.writeFileSync(zipPath, artifactBuffer);
+    const { requestZipPath, sizeBytes } = await downloadArtifactToRequestJobZip(
+      Number(parentJobId),
+      effectiveJobId
+    );
 
     ensureDir(ROOT_LOGS_DIR);
     fs.writeFileSync(
@@ -1200,6 +1292,9 @@ app.post("/api/requests/submit-and-download", async (req, res) => {
       JSON.stringify(parentJobData, null, 2),
       "utf8"
     );
+
+    const extractedContaInfo = await extractContaInfoFromArtifactZip(requestZipPath);
+    console.log("[submit-and-download] extractedContaInfo:", extractedContaInfo);
 
     return res.json({
       success: true,
@@ -1211,8 +1306,10 @@ app.post("/api/requests/submit-and-download", async (req, res) => {
       childStatus: childJob?.status || null,
       childType: childJob?.type || null,
       artifactLocation: childJob?.artifactLocation || null,
-      savedZipFile: `job/job-${effectiveJobId}.zip`,
-      sizeBytes: fs.statSync(zipPath).size,
+      savedZipFile: `job/job-${parentJobId}.zip`,
+      effectiveSavedZipFile: `job/job-${effectiveJobId}.zip`,
+      sizeBytes,
+      extractedContaInfo,
       tdmResponse: submitResponse.data,
       maLogs: maLogInfo,
     });
@@ -1385,8 +1482,7 @@ export function createGatewayApp() {
 // Se executado diretamente (modo legado), continua subindo na 3002.
 // Se importado pelo monolito, apenas exporta o app.
 const isDirectExecution =
-  process.argv[1] &&
-  (process.argv[1].endsWith(`${path.sep}server.js`) || process.argv[1].endsWith("/server.js"));
+  !!process.argv[1] && path.resolve(process.argv[1]) === CURRENT_FILE;
 
 if (isDirectExecution) {
   const PORT = process.env.PORT ? Number(process.env.PORT) : 3002;

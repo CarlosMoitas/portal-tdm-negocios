@@ -6,16 +6,21 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      // Compatibilidade: algumas telas ainda chamam o gateway via /api/tdod
+      "/api/tdod": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/tdod/, "/gw/api/tdod"),
+      },
       // Backend/monolith
       "/api": {
-        target: "http://localhost:3001",
+        target: "http://localhost:3000",
         changeOrigin: true,
       },
-      // Gateway dedicado do frontend
+      // Gateway montado dentro do monólito
       "/gw": {
-        target: "http://127.0.0.1:3002",
+        target: "http://127.0.0.1:3000",
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/gw/, ""),
       },
     },
   },

@@ -1,303 +1,367 @@
-# portal-tdm2 — Documentação do Projeto (Portal TDM / Catálogos)\r
-\r
-> Documento de referência para desenvolvimento e manutenção do **portal-tdm2**.\r
-> \r
-> Este repositório contém um **frontend (Vite/React)** e um **monólito Node** que centraliza rotas de API (backend/gateway) e chamadas ao **Portal TDM (CA Test Data Manager)**.\r
-\r
----\r
-\r
-## Sumário\r
-\r
-- [1. Visão geral](#1-visão-geral)\r
-- [2. Arquitetura e componentes](#2-arquitetura-e-componentes)\r
-- [3. Pré-requisitos](#3-pré-requisitos)\r
-- [4. Como subir os serviços (dev)](#4-como-subir-os-serviços-dev)\r
-- [5. URLs importantes](#5-urls-importantes)\r
-- [6. Fluxos e funcionalidades](#6-fluxos-e-funcionalidades)\r
-- [7. Configuração (.env)](#7-configuração-env)\r
-- [8. Manutenção e troubleshooting](#8-manutenção-e-troubleshooting)\r
-- [9. Scripts e ferramentas (tools/)](#9-scripts-e-ferramentas-tools)\r
-- [10. Como adicionar um novo catálogo (card)](#10-como-adicionar-um-novo-catálogo-card)\r
-\r
----\r
-\r
-## 1. Visão geral\r
-\r
-O **portal-tdm2** é um portal interno para execução de **catálogos de geração de massa** usando o CA **Test Data Manager (TDM)**.\r
-\r
-A UI apresenta formulários por catálogo (ex.: *Conta Corrente PF*) e, ao submeter, o portal:\r
-\r
-1. Obtém as **variáveis do catálogo** pelo TDOD (metadados do formulário)\r
-2. Resolve **LOVs dependentes** (dropdowns dinâmicos) via TDOD\r
-3. Faz validações (quando aplicável)\r
-4. Envia um **request de geração** ao serviço de DataFlow/Requests do TDM\r
-\r
----\r
-\r
-## 2. Arquitetura e componentes\r
-\r
-Estrutura relevante do repositório:\r
-\r
-- `frontend/`\r
-  - App Vite/React\r
-  - Consome rotas `/gw/...` e/ou `/api/...` (via proxy do Vite)\r
-  - Pastas principais:\r
-    - `frontend/src/` — código da UI\r
-    - `frontend/src/tdod/` — integração com TDOD (variáveis/LOVs)\r
-    - `frontend/gateway/` — gateway Node opcional (quando usado separadamente)\r
-\r
-- `monolith/`\r
-  - `monolith/server.js` — **servidor Node** que expõe:\r
-    - `http://localhost:3001/api/...` (APIs backend)\r
-    - `http://localhost:3001/gw/...` (rotas gateway para TDM)\r
-  - Responsável por agregar e encaminhar chamadas para o TDM, evitando problemas de CORS e centralizando autenticação/log.\r
-\r
-- `backend/`\r
-  - Componentes auxiliares/legado (se aplicável no seu ambiente)\r
-\r
-- `tools/`\r
-  - Scripts utilitários de diagnóstico/investigação de TDOD/Requests\r
-\r
----\r
-\r
-## 3. Pré-requisitos\r
-\r
-- **Node.js** instalado (recomendado versão LTS)\r
-- **npm**\r
-- Acesso de rede ao TDM (ex.: `https://10.198.2.185:8443`)\r
-- Credenciais e/ou token válidos para o TDM\r
-\r
----\r
-\r
-## 4. Como subir os serviços (dev)\r
-\r
-> Em desenvolvimento usamos 2 processos:\r
-> - **Monólito** (API agregadora) na porta **3001**\r
-> - **Frontend** (Vite) na porta **5173**\r
-\r
-### 4.1 Subir o monólito (porta 3001)\r
-\r
-No diretório raiz do repo:\r
-\r
-```bat\r
-set PORT=3001&& node monolith\\server.js\r
-```\r
-\r
-Saída esperada:\r
-\r
-- `Monolith rodando em http://localhost:3001`\r
-- `APIs backend em http://localhost:3001/api/...`\r
-- `APIs gateway em http://localhost:3001/gw/...`\r
-\r
-### 4.2 Subir o frontend (porta 5173)\r
-\r
-Em outro terminal, no diretório raiz:\r
-\r
-```bat\r
-cd frontend && npm install\r
-cd frontend && npm run dev -- --host 0.0.0.0 --port 5173\r
-```\r
-\r
-Saída esperada (exemplo):\r
-\r
-- `Local:   http://localhost:5173/`\r
-- `Network: http://192.168.x.y:5173/`\r
-\r
-> Observação: o `--host 0.0.0.0` é importante para abrir pelo IP na rede.\r
-\r
-### 4.3 Parar/Reiniciar do zero (hard reset)\r
-\r
-Se precisar garantir que não há Vite/Node antigos rodando:\r
-\r
-```bat\r
-taskkill /IM node.exe /F\r
-```\r
-\r
-Depois suba novamente o monólito e o frontend.\r
-\r
----\r
-\r
-## 5. URLs importantes\r
-\r
-### 5.1 Frontend (Portal)\r
-\r
-- Local (na própria máquina):\r
-  - `http://localhost:5173/`\r
-\r
-- Pela rede (outros dispositivos / acesso via IP):\r
-  - `http://SEU_IP:5173/` (ex.: `http://192.168.15.17:5173/`)\r
-\r
-### 5.2 Monólito (APIs)\r
-\r
-- Base:\r
-  - `http://localhost:3001/`\r
-\r
-- Rotas:\r
-  - `http://localhost:3001/api/...`\r
-  - `http://localhost:3001/gw/...`\r
-\r
-> Importante: você **não abre** `3001` para “ver o portal”. A porta 3001 é para APIs.\r
-\r
----\r
-\r
-## 6. Fluxos e funcionalidades\r
-\r
-### 6.1 Carregar variáveis do catálogo (TDOD)\r
-\r
-O frontend busca as variáveis do catálogo via TDOD:\r
-\r
-- `GET /gw/api/tdod/projects/{projectId}/versions/{versionId}/levels/{levelId}/variables`\r
-\r
-No código:\r
-- `frontend/src/tdod/tdodApi.js` → `getCcpfVariables()`\r
-\r
-Quando o gateway/TDM não está disponível, existe fallback estático no `catch` para manter o formulário funcional.\r
-\r
-### 6.2 Resolver LOVs dependentes (combos dinâmicos)\r
-\r
-Alguns campos (ex.: **Segmento**) são listas dinâmicas via SQL/exec no TDM.\r
-\r
-O portal resolve via:\r
-\r
-- `POST /gw/api/tdod/.../variableResolveDependents?changedVariable=...&changedVariableValue=...`\r
-- Body: `variablesState` (estado completo das variáveis)\r
-\r
-No código:\r
-- `frontend/src/tdod/tdodApi.js` → `resolveCcpfDependents()` / `getCcpfDropdownOptions()`\r
-\r
-### 6.3 Validação múltipla\r
-\r
-Quando aplicável:\r
-\r
-- `POST /gw/api/tdod/.../variablesMultipleVerification`\r
-\r
-No código:\r
-- `frontend/src/tdod/tdodApi.js` → `verifyCcpfMultiple()`\r
-\r
-### 6.4 Submissão de request (geração de massa)\r
-\r
-Na submissão, o portal monta um payload e envia para o TDM DataFlow/Requests (via monólito/gateway).\r
-\r
-Nos logs do monólito, você verá chamadas do tipo:\r
-\r
-- `POST https://.../TDMDataFlowService/api/ca/v1/requests`\r
-\r
-O payload inclui:\r
-- `dataDesign.projectID / versionID`\r
-- `publishJobs[]` com `levelID`, `vtfnodeID`, `publishVariables[]`, etc.\r
-\r
----\r
-\r
-## 7. Configuração (.env)\r
-\r
-O acesso ao TDM é configurado via:\r
-\r
-- `frontend/gateway/.env`\r
-\r
-Exemplo (valores ilustrativos):\r
-\r
-```env\r
-TDM_BASE_URL=https://10.198.2.185:8443\r
-TDM_USERNAME=seu_usuario\r
-TDM_PASSWORD=sua_senha\r
-TDM_BEARER_TOKEN=seu_token_jwt\r
-```\r
-\r
-Observações:\r
-- Em ambiente corporativo pode haver certificado interno; os scripts em `tools/` e alguns componentes do gateway podem usar `rejectUnauthorized=false` apenas para dev.\r
-- Evite commitar tokens/senhas em repositórios públicos.\r
-\r
----\r
-\r
-## 8. Manutenção e troubleshooting\r
-\r
-### 8.1 Não aparece atualização do portal\r
-\r
-- Se estiver em `http://SEU_IP:5173`, faça:\r
-  - **Ctrl+F5** (hard reload)\r
-  - ou teste em **janela anônima**\r
-\r
-### 8.2 Erros de “ECONNREFUSED” nas chamadas /gw ou /api\r
-\r
-Causa comum: monólito não está rodando.\r
-\r
-- Garanta que o monólito está ativo:\r
-  - `http://localhost:3001/`\r
-\r
-### 8.3 Dropdown dinâmico não carrega (LOV)\r
-\r
-Causas típicas:\r
-- Payload incompleto em `variableResolveDependents`\r
-- `changedVariableValue` em formato inesperado (portal usa `+-+` para espaços)\r
-- Token inválido/expirado\r
-- Problema no TDM resolvendo a listDefinition (mensagem “Error resolving list definition”)\r
-\r
-Ação recomendada:\r
-- Usar scripts em `tools/` para reproduzir chamadas fora da UI e inspecionar respostas.\r
-\r
-### 8.4 Reiniciar tudo\r
-\r
-```bat\r
-taskkill /IM node.exe /F\r
-```\r
-\r
-Subir monólito e frontend novamente.\r
-\r
----\r
-\r
-## 9. Scripts e ferramentas (tools/)\r
-\r
-### 9.1 `tools/tdm-tdod-probe.mjs`\r
-\r
-Objetivo: investigar variáveis do TDOD e tentar resolver opções/LOVs.\r
-\r
-Uso:\r
-\r
-```bat\r
-node tools\\tdm-tdod-probe.mjs 2476 2477 3309\r
-```\r
-\r
-### 9.2 `tools/tdm-segmentos-test.mjs`\r
-\r
-Objetivo: testar especificamente a obtenção de opções do campo de segmento (p_SegmentoContaCorretePF) via TDOD.\r
-\r
-Uso:\r
-\r
-```bat\r
-node tools\\tdm-segmentos-test.mjs\r
-```\r
-\r
-Artefatos gerados:\r
-- `tmp/segmentos-tdm-raw-response.json`\r
-- `tmp/segmentos-tdm.json`\r
-\r
----\r
-\r
-## 10. Como adicionar um novo catálogo (card)\r
-\r
-Procedimento recomendado:\r
-\r
-1) Identificar o catálogo no TDM e obter:\r
-   - `projectId`, `versionId`, `levelId`\r
-   - `vtfnodeID` (para o request de geração)\r
-\r
-2) Implementar integração TDOD equivalente (padrão do `tdodApi.js`):\r
-   - `getVariables()`\r
-   - `resolveDependents()`\r
-   - `getDropdownOptions()`\r
-   - `verifyMultiple()`\r
-\r
-3) Implementar o formulário no frontend (ex.: um componente por catálogo)\r
-\r
-4) Implementar o submit para o endpoint de requests (DataFlow) via monólito\r
-\r
-5) Criar um script de teste em `tools/` para validar:\r
-   - LOVs dependentes\r
-   - payload do request\r
-\r
----\r
-\r
-## Contato / suporte\r
-\r
-- Time responsável: (preencher)\r
-- Jira/Board: (preencher)\r
+# portal-tdm2 — Documentação do Projeto (Portal TDM / Catálogos)
+
+> Documento de referência para desenvolvimento e manutenção do **portal-tdm2**.
+>
+> Este repositório contém um **frontend (Vite/React)** e um **monólito Node** que centraliza rotas de API (backend/gateway) e chamadas ao **Portal TDM (CA Test Data Manager)**.
+
+---
+
+## Sumário
+
+- [1. Visão geral](#1-visão-geral)
+- [2. Arquitetura e componentes](#2-arquitetura-e-componentes)
+- [3. Pré-requisitos](#3-pré-requisitos)
+- [4. Como subir os serviços (dev)](#4-como-subir-os-serviços-dev)
+- [5. URLs importantes](#5-urls-importantes)
+- [6. Fluxos e funcionalidades](#6-fluxos-e-funcionalidades)
+- [7. Configuração (.env)](#7-configuração-env)
+- [8. Manutenção e troubleshooting](#8-manutenção-e-troubleshooting)
+- [9. Scripts e ferramentas (tools/)](#9-scripts-e-ferramentas-tools)
+- [10. Como adicionar um novo catálogo (card)](#10-como-adicionar-um-novo-catálogo-card)
+
+---
+
+## 1. Visão geral
+
+O **portal-tdm2** é um portal interno para execução de **catálogos de geração de massa** usando o CA **Test Data Manager (TDM)**.
+
+A UI apresenta formulários por catálogo (ex.: *Conta Corrente PF*) e, ao submeter, o portal:
+
+1. Obtém as **variáveis do catálogo** pelo TDOD (metadados do formulário)
+2. Resolve **LOVs dependentes** (dropdowns dinâmicos) via TDOD
+3. Faz validações (quando aplicável)
+4. Envia um **request de geração** ao serviço de DataFlow/Requests do TDM
+
+---
+
+## 2. Arquitetura e componentes
+
+Estrutura relevante do repositório:
+
+- `frontend/`
+  - App Vite/React
+  - Consome rotas `/gw/...` e/ou `/api/...` (via proxy do Vite)
+  - Pastas principais:
+    - `frontend/src/` — código da UI
+    - `frontend/src/tdod/` — integração com TDOD (variáveis/LOVs)
+    - `frontend/gateway/` — gateway Node opcional (quando usado separadamente)
+
+- `monolith/`
+  - `monolith/server.js` — **servidor Node** que expõe:
+    - `http://localhost:3000/api/...` (APIs backend)
+    - `http://localhost:3000/gw/...` (rotas gateway para TDM)
+  - Responsável por agregar e encaminhar chamadas para o TDM, evitando problemas de CORS e centralizando autenticação/log.
+
+- `backend/`
+  - Componentes auxiliares/legado (se aplicável no seu ambiente)
+
+- `tools/`
+  - Scripts utilitários de diagnóstico/investigação de TDOD/Requests
+
+---
+
+## 3. Pré-requisitos
+
+- **Node.js** instalado (recomendado versão LTS)
+- **npm**
+- Acesso de rede ao TDM (ex.: `https://10.198.2.185:8443`)
+- Credenciais e/ou token válidos para o TDM
+
+---
+
+## 4. Como subir os serviços (dev)
+
+> Em desenvolvimento usamos 2 processos:
+> - **Monólito** (API agregadora) na porta **3000**
+> - **Frontend** (Vite) na porta **5173**
+
+### 4.1 Subir o monólito (porta 3000)
+
+No diretório raiz do repo:
+
+```bat
+cmd /c "set PORT=3000 && npm start"
+```
+
+Saída esperada:
+
+- `Monolith rodando em http://localhost:3000`
+- `APIs backend em http://localhost:3000/api/...`
+- `APIs gateway em http://localhost:3000/gw/...`
+
+### 4.2 Subir o frontend (porta 5173)
+
+Em outro terminal, no diretório raiz:
+
+```bat
+cd frontend && npm install
+cd frontend && npm run dev -- --host 0.0.0.0 --port 5173
+```
+
+Saída esperada (exemplo):
+
+- `Local:   http://localhost:5173/`
+- `Network: http://192.168.x.y:5173/`
+
+> Observação: o `--host 0.0.0.0` é importante para abrir pelo IP na rede.
+
+### 4.3 Parar/Reiniciar do zero (hard reset)
+
+Se precisar garantir que não há Vite/Node antigos rodando:
+
+```bat
+taskkill /IM node.exe /F
+```
+
+Depois suba novamente o monólito e o frontend.
+
+---
+
+## 5. URLs importantes
+
+### 5.1 Frontend (Portal)
+
+- Local (na própria máquina):
+  - `http://localhost:5173/`
+
+- Pela rede (outros dispositivos / acesso via IP):
+  - `http://SEU_IP:5173/` (ex.: `http://192.168.15.17:5173/`)
+
+### 5.2 Monólito (APIs)
+
+- Base:
+  - `http://localhost:3000/`
+
+- Rotas:
+  - `http://localhost:3000/api/...`
+  - `http://localhost:3000/gw/...`
+
+> Importante: você **não abre** `3000` para “ver o portal Vite”. A porta 3000 é o monólito/API agregadora.
+
+---
+
+## 6. Fluxos e funcionalidades
+
+### 6.1 Carregar variáveis do catálogo (TDOD)
+
+O frontend busca as variáveis do catálogo via TDOD:
+
+- `GET /gw/api/tdod/projects/{projectId}/versions/{versionId}/levels/{levelId}/variables`
+
+No código:
+- `frontend/src/tdod/tdodApi.js` → `getCcpfVariables()`
+
+Quando o gateway/TDM não está disponível, existe fallback estático no `catch` para manter o formulário funcional.
+
+### 6.2 Resolver LOVs dependentes (combos dinâmicos)
+
+Alguns campos (ex.: **Segmento**) são listas dinâmicas via SQL/exec no TDM.
+
+O portal resolve via:
+
+- `POST /gw/api/tdod/.../variableResolveDependents?changedVariable=...&changedVariableValue=...`
+- Body: `variablesState` (estado completo das variáveis)
+
+No código:
+- `frontend/src/tdod/tdodApi.js` → `resolveCcpfDependents()` / `getCcpfDropdownOptions()`
+
+### 6.3 Validação múltipla
+
+Quando aplicável:
+
+- `POST /gw/api/tdod/.../variablesMultipleVerification`
+
+No código:
+- `frontend/src/tdod/tdodApi.js` → `verifyCcpfMultiple()`
+
+### 6.4 Submissão de request (geração de massa)
+
+Na submissão, o portal monta um payload e envia para o TDM DataFlow/Requests (via monólito/gateway).
+
+Nos logs do monólito, você verá chamadas do tipo:
+
+- `POST https://.../TDMDataFlowService/api/ca/v1/requests`
+
+O payload inclui:
+- `dataDesign.projectID / versionID`
+- `publishJobs[]` com `levelID`, `vtfnodeID`, `publishVariables[]`, etc.
+
+---
+
+## 7. Configuração (.env)
+
+O acesso ao TDM é configurado via:
+
+- `frontend/gateway/.env`
+
+Exemplo (valores ilustrativos):
+
+```env
+TDM_BASE_URL=https://10.198.2.185:8443
+TDM_USERNAME=seu_usuario
+TDM_PASSWORD=sua_senha
+TDM_BEARER_TOKEN=seu_token_jwt
+```
+
+Observações:
+- Em ambiente corporativo pode haver certificado interno; os scripts em `tools/` e alguns componentes do gateway podem usar `rejectUnauthorized=false` apenas para dev.
+- Evite commitar tokens/senhas em repositórios públicos.
+
+---
+
+## 8. Manutenção e troubleshooting
+
+### 8.1 Não aparece atualização do portal
+
+- Se estiver em `http://SEU_IP:5173`, faça:
+  - **Ctrl+F5** (hard reload)
+  - ou teste em **janela anônima**
+
+### 8.2 Erros de “ECONNREFUSED” nas chamadas /gw ou /api
+
+Causa comum: monólito não está rodando.
+
+- Garanta que o monólito está ativo:
+  - `http://localhost:3000/`
+
+### 8.3 Dropdown dinâmico não carrega (LOV)
+
+Causas típicas:
+- Payload incompleto em `variableResolveDependents`
+- `changedVariableValue` em formato inesperado (portal usa `+-+` para espaços)
+- Token inválido/expirado
+- Problema no TDM resolvendo a listDefinition (mensagem “Error resolving list definition”)
+
+Ação recomendada:
+- Usar scripts em `tools/` para reproduzir chamadas fora da UI e inspecionar respostas.
+
+### 8.4 Solução registrada: portal sem conexão com o TDM / request falhando
+
+Quando o portal voltar a apresentar falha de conexão, dropdowns vazios, `ECONNREFUSED`, ou request quebrando por falta de valores vindos do TDM, aplicar esta sequência:
+
+1. **Validar o token**
+   - Atualizar `frontend/gateway/.env`
+   - Garantir que `TDM_BEARER_TOKEN` está válido
+
+2. **Subir o monólito na porta 3000**
+   ```bat
+   cmd /c "set PORT=3000 && npm start"
+   ```
+
+3. **Subir o frontend Vite**
+   ```bat
+   cd frontend && npm run dev -- --host 0.0.0.0
+   ```
+
+4. **Garantir que o gateway não tente subir isolado dentro do monólito**
+   - Arquivo: `frontend/gateway/server.js`
+   - Regra correta:
+   ```js
+   const isDirectExecution =
+     !!process.argv[1] && path.resolve(process.argv[1]) === CURRENT_FILE;
+   ```
+
+5. **Garantir que o backend aponte para o gateway montado no monólito**
+   - Arquivo: `backend/server.js`
+   ```js
+   const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || "http://localhost:3000/gw";
+   ```
+
+6. **Garantir o proxy correto no Vite**
+   - Arquivo: `frontend/vite.config.js`
+   - `/api` deve apontar para `http://localhost:3000`
+   - `/gw` deve apontar para `http://localhost:3000`
+   - Manter compatibilidade para chamadas antigas de `/api/tdod`:
+   ```js
+   "/api/tdod": {
+     target: "http://localhost:3000",
+     changeOrigin: true,
+     rewrite: (path) => path.replace(/^\/api\/tdod/, "/gw/api/tdod"),
+   }
+   ```
+
+7. **Validar a conexão real com o TDM**
+   ```bat
+   curl http://localhost:5173/api/tdod/projects/2476/versions/2477/levels/3309/variables
+   ```
+   Se retornar JSON com variáveis como `p_ambiente_gerar_conta`, `p_SegmentoContaCorretePF`, `p_projeto_jira`, `P_SERVICO` e `P_PRODUTO`, a conexão voltou.
+
+8. **Se o monólito estiver desatualizado, reiniciar**
+   ```bat
+   netstat -ano | findstr :3000
+   taskkill /PID <PID> /F
+   cmd /c "set PORT=3000 && npm start"
+   ```
+
+Resultado esperado:
+- `http://localhost:5173/` abre o portal
+- TDOD volta a carregar valores reais do TDM
+- Dropdowns dependentes são preenchidos
+- Requests deixam de falhar por ausência de conexão/roteamento
+
+### 8.5 Reiniciar tudo
+
+```bat
+taskkill /IM node.exe /F
+```
+
+Subir monólito e frontend novamente.
+
+---
+
+## 9. Scripts e ferramentas (tools/)
+
+### 9.1 `tools/tdm-tdod-probe.mjs`
+
+Objetivo: investigar variáveis do TDOD e tentar resolver opções/LOVs.
+
+Uso:
+
+```bat
+node tools\\tdm-tdod-probe.mjs 2476 2477 3309
+```
+
+### 9.2 `tools/tdm-segmentos-test.mjs`
+
+Objetivo: testar especificamente a obtenção de opções do campo de segmento (p_SegmentoContaCorretePF) via TDOD.
+
+Uso:
+
+```bat
+node tools\\tdm-segmentos-test.mjs
+```
+
+Artefatos gerados:
+- `tmp/segmentos-tdm-raw-response.json`
+- `tmp/segmentos-tdm.json`
+
+---
+
+## 10. Como adicionar um novo catálogo (card)
+
+Procedimento recomendado:
+
+1) Identificar o catálogo no TDM e obter:
+   - `projectId`, `versionId`, `levelId`
+   - `vtfnodeID` (para o request de geração)
+
+2) Implementar integração TDOD equivalente (padrão do `tdodApi.js`):
+   - `getVariables()`
+   - `resolveDependents()`
+   - `getDropdownOptions()`
+   - `verifyMultiple()`
+
+3) Implementar o formulário no frontend (ex.: um componente por catálogo)
+
+4) Implementar o submit para o endpoint de requests (DataFlow) via monólito
+
+5) Criar um script de teste em `tools/` para validar:
+   - LOVs dependentes
+   - payload do request
+
+---
+
+## Contato / suporte
+
+- Time responsável: (preencher)
+- Jira/Board: (preencher)

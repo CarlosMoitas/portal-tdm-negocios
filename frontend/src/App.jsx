@@ -32,7 +32,7 @@ function isTuAmbiente(ambiente) {
   return normalizeAmbienteValue(ambiente).toUpperCase() === "PDB204P - TU";
 }
 
-function buildMaPayloadFromContaForm(formData, emailFromForm) {
+function buildMaPayloadFromContaForm(formData, emailFromForm, contaGerada) {
   const getVal = (key, fallback) => {
     const v = formData?.[key];
     if (v === undefined || v === null) return fallback;
@@ -75,7 +75,7 @@ function buildMaPayloadFromContaForm(formData, emailFromForm) {
               name: "P_CONTA_MA",
               preResolveError: "",
               preResolveValue: "",
-              value: "531382",
+              value: String(contaGerada || "").trim(),
             },
             {
               name: "p_projeto_jira",
@@ -159,7 +159,7 @@ function App() {
       },
       {
         id: 'cta-003',
-        name: 'Abertura de Contas',
+        name: 'Agendar Débito Automático',
         projectName: 'Abertura de Contas',
         versionName: '1.0',
         projectId: 2476,
@@ -493,13 +493,36 @@ function App() {
       setJobFlowStatus(
         `Job pai ${data?.requestedJobId || jobId} concluído. Job filho ${
           data?.childJobId || effectiveJobId
-        } identificado e ZIP salvo em ${data?.savedZipFile || `job/job-${effectiveJobId}.zip`}. Iniciando Habilitar Conta MA...`
+        } identificado e ZIP salvo em ${data?.savedZipFile || `job/job-${effectiveJobId}.zip`}. Validando dados extraídos do Action_38_1_Workflow.log...`
       );
 
       let maResult = null;
-      const maPayload = buildMaPayloadFromContaForm(formData, emailFromForm);
+      const extractedContaInfo = data?.extractedContaInfo || null;
+      const agenciaGerada = String(extractedContaInfo?.agencia || "").trim();
+      const contaGerada = String(extractedContaInfo?.conta || "").trim();
+      const extractionReason = String(extractedContaInfo?.reason || "").trim();
+      const extractionZipPath = String(
+        extractedContaInfo?.zipPath || data?.savedZipFile || `job/job-${data?.requestedJobId || effectiveJobId}.zip`
+      ).trim();
+      const extractionTargetFile = String(extractedContaInfo?.targetFile || "Action_38_1_Workflow.log").trim();
+      const extractionLine = String(extractedContaInfo?.line || "").trim();
+      const maPayload = buildMaPayloadFromContaForm(formData, emailFromForm, contaGerada);
 
       if (maPayload) {
+        if (!contaGerada) {
+          throw new Error(
+            `Não foi possível localizar a conta gerada no arquivo ${extractionTargetFile} dentro do ZIP ${extractionZipPath}.${extractionReason ? ` Motivo: ${extractionReason}` : ""}${extractionLine ? ` Linha encontrada: ${extractionLine}` : ""}`
+          );
+        }
+
+        if (agenciaGerada) {
+          setJobFlowStatus(
+            `ZIP da abertura baixado em ${
+              data?.savedZipFile || `job/job-${effectiveJobId}.zip`
+            }. Agência encontrada no log: ${agenciaGerada}. Conta encontrada no log: ${contaGerada}. Iniciando Habilitar Conta MA...`
+          );
+        }
+
         const maResponse = await fetch(`${GATEWAY_BASE_URL}/api/debug/requests-raw`, {
           method: "POST",
           headers: {
@@ -535,7 +558,26 @@ function App() {
         const maCompleted = !!maStatusData?.completed || String(maFinalStatus).toLowerCase() === "completed";
 
         if (!maCompleted) {
-          throw new Error(`Habilitar Conta MA terminou com status ${maFinalStatus}.`);
+          const maStatusMessage =
+            maStatusData?.data?.statusMessage ||
+            maStatusData?.data?.runningStatus ||
+            maStatusData?.data?.jobs?.find((job) => {
+              const status = String(job?.status || "").toLowerCase();
+              return ["failed", "cancelled", "canceled"].includes(status);
+            })?.statusMessage ||
+            maStatusData?.data?.jobs?.find((job) => {
+              const status = String(job?.status || "").toLowerCase();
+              return ["failed", "cancelled", "canceled"].includes(status);
+            })?.runningStatus ||
+            null;
+
+          const maDetailedReason = maStatusMessage
+            ? ` Motivo: ${maStatusMessage}`
+            : "";
+
+          throw new Error(
+            `Habilitar Conta MA terminou com status ${maFinalStatus}.${maDetailedReason}`
+          );
         }
 
         maResult = {
@@ -547,7 +589,7 @@ function App() {
         setJobFlowStatus(
           `ZIP da abertura baixado em ${
             data?.savedZipFile || `job/job-${effectiveJobId}.zip`
-          }. Habilitar Conta MA concluído com status ${maFinalStatus}${maJobId ? ` (job ${maJobId})` : ""}.`
+          }. Agência do log: ${agenciaGerada || "n/d"}. Conta do log: ${contaGerada || "n/d"}. Habilitar Conta MA concluído com status ${maFinalStatus}${maJobId ? ` (job ${maJobId})` : ""}.`
         );
       } else {
         setJobFlowStatus(
@@ -576,16 +618,16 @@ function App() {
           childJobId: data?.childJobId || null,
           status: data?.parentStatus || "Completed",
         },
+        extractedContaInfo,
         artifact: data,
         maRequest: maResult,
       });
     } catch (error) {
       console.error("Erro ao executar request (Contas Correntes PF):", error);
-      setJobFlowStatus(error.message || "Falha no fluxo do job.");
-      alert(
-        `O pedido de massa falhou ao enviar o payload para a API.` +
-          (error.message ? `\n${error.message}` : "")
-      );
+      const userFriendlyMessage =
+        error.message || "Falha no fluxo do job.";
+      setJobFlowStatus(userFriendlyMessage);
+      alert(`O pedido de massa falhou.\n${userFriendlyMessage}`);
     } finally {
       setLoading(false);
     }

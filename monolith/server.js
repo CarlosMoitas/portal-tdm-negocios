@@ -29,11 +29,16 @@ async function main() {
   //   gateway: /api/debug/* e /api/tdm/broadcom/*
   // Para evitar conflito de rotas, montamos:
   //   /api  -> backend
-  //   /gw   -> gateway (e vamos ajustar o frontend para chamar /gw quando precisar)
+  //   /gw   -> gateway
+  // Também expomos aliases legados do gateway em /api/* para compatibilidade
+  // com chamadas antigas do frontend durante o desenvolvimento.
   // backendApp já registra rotas que começam com /api/...
   // então no monolito precisamos montar na raiz, senão vira /api/api/...
+  app.use("/api/tdod", gatewayApp);
+  app.use("/api/jobs", gatewayApp);
+  app.use("/api/requests", gatewayApp);
+  app.use("/gw", gatewayApp);
   app.use(backendApp);
-  app.use('/gw', gatewayApp);
 
   // Servir frontend buildado:
   const distDir = path.join(__dirname, '..', 'frontend', 'dist');

@@ -11,7 +11,7 @@ app.use(express.json());
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || 'http://localhost:3002';
+const GATEWAY_BASE_URL = process.env.GATEWAY_BASE_URL || 'http://localhost:3000/gw';
 
 const TDM_CONFIG = {
   host: process.env.TDM_HOST,

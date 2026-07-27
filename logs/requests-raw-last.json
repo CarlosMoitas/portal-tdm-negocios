@@ -1,6 +1,6 @@
 {
   "jobPubParams": {
-    "scheduledDateTimeInMillisec": "2026-07-23T17:32:47.935Z",
+    "scheduledDateTimeInMillisec": "2026-07-24T19:36:10.108Z",
     "almjobs": [],
     "rallyJobs": [],
     "jobParams": [],
@@ -29,7 +29,7 @@
             "name": "p_agencia",
             "preResolveError": "",
             "preResolveValue": "",
-            "value": "3995"
+            "value": "448"
           },
           {
             "name": "p_cpf",
@@ -68,12 +68,12 @@
     ],
     "testMatches": [],
     "exportJobs": [],
-    "scheduledDt": "2026-07-23T17:32:47.935Z",
+    "scheduledDt": "2026-07-24T19:36:10.108Z",
     "selfServiceEmailMandate": false,
     "email": "carlos.andremoitas@emeal.nttdata.com",
     "globalThreadName": "ANY",
-    "scheduledDateTimeInMillis": 1784827967935,
-    "currentDay": 23,
+    "scheduledDateTimeInMillis": 1784921770108,
+    "currentDay": 24,
     "currentMonth": 7,
     "currentYear": 2026,
     "globalSourceConnection": "DB204P",
