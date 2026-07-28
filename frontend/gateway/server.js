@@ -313,7 +313,7 @@ import sys
 import zipfile
 
 
-// Busca o arquivo lo LOG
+# Busca o arquivo do log
 zip_path = sys.argv[1]
 target_name = 'Action_38_1_Workflow.log'
 response_line = None

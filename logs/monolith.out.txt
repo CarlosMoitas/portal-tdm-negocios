@@ -1,0 +1,101 @@
+
+> portal-tdm2@1.0.0 start
+> npm run start:monolith
+
+
+> portal-tdm2@1.0.0 start:monolith
+> node monolith/server.js
+
+[gateway-env] cwd= C:\Users\candremo\Documents\portal-tdm-negocios
+[gateway-env] TDM_BASE_URL= https://10.198.2.185:8443
+[gateway-env] TDM_USERNAME= m605128
+Monolith rodando em http://localhost:3000
+APIs backend em http://localhost:3000/api/...
+APIs gateway em http://localhost:3000/gw/...
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=P_ambiente_vinc&changedVariableValue=TU
+[download-artifact] POST https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2390614/actions/downloadArtifact
+[submit-and-download] extractedContaInfo: {
+  found: true,
+  targetFile: 'Action_38_1_Workflow.log',
+  line: '2026-07-27 20:36:24 - response.Content: {"Retorno":"0","Agencia":"3995","Codigo Mensagem":"CTAS0036","Nova Conta":"532261","Mensagem":"OPERACAO REALIZADA COM SUCESSO","Erro":"0"}',
+  agencia: '3995',
+  conta: '532261',
+  zipPath: 'job\\job-2390613.zip',
+  stderr: null
+}
+[debug/requests-raw] headers: {
+  'content-type': 'application/json',
+  'content-length': '1233',
+  'transfer-encoding': undefined
+}
+[debug/requests-raw] typeof req.body: object
+[debug/requests-raw] req.body preview: {"jobPubParams":{"scheduledDateTimeInMillisec":"2026-07-27T23:36:56.729Z","almjobs":[],"rallyJobs":[],"jobParams":[],"publishJobs":[{"batchEngineThread":"ANY","dataSourceProfile":"","dataTargetProfile
+[debug/requests-raw] POST https://10.198.2.185:8443/TDMDataFlowService/api/ca/v1/requests
+[debug/requests-raw] payload: {"jobPubParams":{"scheduledDateTimeInMillisec":"2026-07-27T23:36:56.729Z","almjobs":[],"rallyJobs":[],"jobParams":[],"publishJobs":[{"batchEngineThread":"ANY","dataSourceProfile":"DB204P","dataTargetProfile":"DB204P","description":"","jobTitle":"Group Job","levelID":4588,"publishVariables":[{"name":"P_AGENCIA_MA","preResolveError":"","preResolveValue":"","value":"3995"},{"name":"P_CONTA_MA","preResolveError":"","preResolveValue":"","value":"532261"},{"name":"p_projeto_jira","preResolveError":"","preResolveValue":"","value":"CPTDM-CORPORATIVO | TDM"}],"seq":1,"vtfnodeDesc":"Habilitar Conta MA TU","vtfnodeID":"420","vtfnodeName":"Habilitar Conta MA TU","iterations":1,"csvDelimiter":null,"csvQuotationMarks":null,"configurationId":3019}],"testMatches":[],"exportJobs":[],"scheduledDt":"2026-07-27T23:36:56.729Z","selfServiceEmailMandate":false,"email":"carlos.andremoitas@emeal.nttdata.com","globalThreadName":"ANY","scheduledDateTimeInMillis":1785195416729,"currentDay":27,"currentMonth":7,"currentYear":2026,"globalSourceConnection":"DB204P","globalTargetConnection":"DB204P","jobSubmissionOrder":"0","jobTitle":"Habilitar Conta MA Data Request","username":"m605128"},"dataDesign":{"projectID":3862,"versionID":3863},"advancedToggleFlag":true}
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2390631
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2390631
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2390631
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2390631
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/variables] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/variables] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=P_ambiente_vinc&changedVariableValue=TU
+[tdod/resolve-dependents] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/variables] error: read ECONNRESET
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] error: read ECONNRESET
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/variables] error: read ECONNRESET
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] error: read ECONNRESET
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=P_ambiente_vinc&changedVariableValue=TU
+[tdod/resolve-dependents] error: read ECONNRESET
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=P_ambiente_vinc&changedVariableValue=TU
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=P_ambiente_vinc&changedVariableValue=TU
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/variables] GET https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variables
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=p_ambiente_gerar_conta&changedVariableValue=PDB204P+-+TU
+[tdod/resolve-dependents] POST https://10.198.2.185:8443/TestDataManager/api/ca/v1/tdod/projects/2476/versions/2477/levels/3309/variableResolveDependents?changedVariable=P_ambiente_vinc&changedVariableValue=TU
+[download-artifact] POST https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2391832/actions/downloadArtifact
+[submit-and-download] extractedContaInfo: {
+  found: true,
+  targetFile: 'Action_38_1_Workflow.log',
+  line: '2026-07-28 06:59:04 - response.Content: {"Retorno":"0","Agencia":"448","Codigo Mensagem":"CTAS0036","Nova Conta":"307646","Mensagem":"OPERACAO REALIZADA COM SUCESSO","Erro":"0"}',
+  agencia: '448',
+  conta: '307646',
+  zipPath: 'job\\job-2391831.zip',
+  stderr: null
+}
+[debug/requests-raw] headers: {
+  'content-type': 'application/json',
+  'content-length': '1232',
+  'transfer-encoding': undefined
+}
+[debug/requests-raw] typeof req.body: object
+[debug/requests-raw] req.body preview: {"jobPubParams":{"scheduledDateTimeInMillisec":"2026-07-28T09:59:43.766Z","almjobs":[],"rallyJobs":[],"jobParams":[],"publishJobs":[{"batchEngineThread":"ANY","dataSourceProfile":"","dataTargetProfile
+[debug/requests-raw] POST https://10.198.2.185:8443/TDMDataFlowService/api/ca/v1/requests
+[debug/requests-raw] payload: {"jobPubParams":{"scheduledDateTimeInMillisec":"2026-07-28T09:59:43.766Z","almjobs":[],"rallyJobs":[],"jobParams":[],"publishJobs":[{"batchEngineThread":"ANY","dataSourceProfile":"DB204P","dataTargetProfile":"DB204P","description":"","jobTitle":"Group Job","levelID":4588,"publishVariables":[{"name":"P_AGENCIA_MA","preResolveError":"","preResolveValue":"","value":"448"},{"name":"P_CONTA_MA","preResolveError":"","preResolveValue":"","value":"307646"},{"name":"p_projeto_jira","preResolveError":"","preResolveValue":"","value":"CPTDM-CORPORATIVO | TDM"}],"seq":1,"vtfnodeDesc":"Habilitar Conta MA TU","vtfnodeID":"420","vtfnodeName":"Habilitar Conta MA TU","iterations":1,"csvDelimiter":null,"csvQuotationMarks":null,"configurationId":3019}],"testMatches":[],"exportJobs":[],"scheduledDt":"2026-07-28T09:59:43.766Z","selfServiceEmailMandate":false,"email":"carlos.andremoitas@emeal.nttdata.com","globalThreadName":"ANY","scheduledDateTimeInMillis":1785232783766,"currentDay":28,"currentMonth":7,"currentYear":2026,"globalSourceConnection":"DB204P","globalTargetConnection":"DB204P","jobSubmissionOrder":"0","jobTitle":"Habilitar Conta MA Data Request","username":"m605128"},"dataDesign":{"projectID":3862,"versionID":3863},"advancedToggleFlag":true}
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2391835
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2391835
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2391835
+[job-status] GET https://10.198.2.185:8443/TDMJobService/api/ca/v1/jobs/2391835

@@ -1,6 +1,6 @@
 {
   "jobPubParams": {
-    "scheduledDateTimeInMillisec": "2026-07-24T19:36:10.108Z",
+    "scheduledDateTimeInMillisec": "2026-07-28T09:59:43.766Z",
     "almjobs": [],
     "rallyJobs": [],
     "jobParams": [],
@@ -11,80 +11,56 @@
         "dataTargetProfile": "DB204P",
         "description": "",
         "jobTitle": "Group Job",
-        "levelID": 3309,
+        "levelID": 4588,
         "publishVariables": [
           {
-            "name": "p_ambiente_gerar_conta",
-            "preResolveError": "",
-            "preResolveValue": "",
-            "value": "PDB204P - TU"
-          },
-          {
-            "name": "p_SegmentoContaCorretePF",
-            "preResolveError": "",
-            "preResolveValue": "",
-            "value": "000-CLIENTE CLASSIC"
-          },
-          {
-            "name": "p_agencia",
+            "name": "P_AGENCIA_MA",
             "preResolveError": "",
             "preResolveValue": "",
             "value": "448"
           },
           {
-            "name": "p_cpf",
+            "name": "P_CONTA_MA",
             "preResolveError": "",
             "preResolveValue": "",
-            "value": "0"
-          },
-          {
-            "name": "p_qtdcontas_ger",
-            "preResolveError": "",
-            "preResolveValue": "",
-            "value": "1"
+            "value": "307646"
           },
           {
             "name": "p_projeto_jira",
             "preResolveError": "",
             "preResolveValue": "",
             "value": "CPTDM-CORPORATIVO | TDM"
-          },
-          {
-            "name": "p_tp_disp",
-            "preResolveError": "",
-            "preResolveValue": "",
-            "value": "SEM DISPOSITIVO"
           }
         ],
         "seq": 1,
-        "vtfnodeDesc": "02 - Conta Corrente PF",
-        "vtfnodeID": "11020",
-        "vtfnodeName": "02 - Conta Corrente PF",
+        "vtfnodeDesc": "Habilitar Conta MA TU",
+        "vtfnodeID": "420",
+        "vtfnodeName": "Habilitar Conta MA TU",
         "iterations": 1,
         "csvDelimiter": null,
         "csvQuotationMarks": null,
-        "configurationId": 2982
+        "configurationId": 3019
       }
     ],
     "testMatches": [],
     "exportJobs": [],
-    "scheduledDt": "2026-07-24T19:36:10.108Z",
+    "scheduledDt": "2026-07-28T09:59:43.766Z",
     "selfServiceEmailMandate": false,
     "email": "carlos.andremoitas@emeal.nttdata.com",
     "globalThreadName": "ANY",
-    "scheduledDateTimeInMillis": 1784921770108,
-    "currentDay": 24,
+    "scheduledDateTimeInMillis": 1785232783766,
+    "currentDay": 28,
     "currentMonth": 7,
     "currentYear": 2026,
     "globalSourceConnection": "DB204P",
     "globalTargetConnection": "DB204P",
     "jobSubmissionOrder": "0",
-    "jobTitle": "Contas Correntes - PF Data Request",
+    "jobTitle": "Habilitar Conta MA Data Request",
     "username": "m605128"
   },
   "dataDesign": {
-    "projectID": 2476,
-    "versionID": 2477
+    "projectID": 3862,
+    "versionID": 3863
   },
   "advancedToggleFlag": true
 }

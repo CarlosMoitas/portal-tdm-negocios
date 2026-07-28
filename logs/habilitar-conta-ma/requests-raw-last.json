@@ -1,6 +1,6 @@
 {
   "jobPubParams": {
-    "scheduledDateTimeInMillisec": "2026-07-24T19:36:44.715Z",
+    "scheduledDateTimeInMillisec": "2026-07-28T09:59:43.766Z",
     "almjobs": [],
     "rallyJobs": [],
     "jobParams": [],
@@ -23,7 +23,7 @@
             "name": "P_CONTA_MA",
             "preResolveError": "",
             "preResolveValue": "",
-            "value": "307619"
+            "value": "307646"
           },
           {
             "name": "p_projeto_jira",
@@ -44,12 +44,12 @@
     ],
     "testMatches": [],
     "exportJobs": [],
-    "scheduledDt": "2026-07-24T19:36:44.715Z",
+    "scheduledDt": "2026-07-28T09:59:43.766Z",
     "selfServiceEmailMandate": false,
     "email": "carlos.andremoitas@emeal.nttdata.com",
     "globalThreadName": "ANY",
-    "scheduledDateTimeInMillis": 1784921804715,
-    "currentDay": 24,
+    "scheduledDateTimeInMillis": 1785232783766,
+    "currentDay": 28,
     "currentMonth": 7,
     "currentYear": 2026,
     "globalSourceConnection": "DB204P",

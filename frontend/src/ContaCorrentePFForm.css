@@ -100,21 +100,27 @@
   width: 100%;
   padding: 10px 12px;
   font-size: 14px;
-  border: 1px solid #ccc;
+  color: #000;
+  background-color: #fff;
+  border: 1px solid #7a7a7a;
   border-radius: 4px;
   font-family: inherit;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .form-input:focus,
 .form-select:focus {
   outline: none;
+  color: #000;
+  background-color: #fff;
   border-color: #228b22;
-  box-shadow: 0 0 0 3px rgba(34, 139, 34, 0.1);
+  box-shadow: 0 0 0 3px rgba(34, 139, 34, 0.12);
 }
 
 .form-input::placeholder {
-  color: #999;
+  color: #666;
 }
 
 .form-group small {
@@ -143,16 +149,42 @@
   cursor: pointer;
   width: 18px;
   height: 18px;
-  accent-color: #228b22;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid #7a7a7a;
+  border-radius: 50%;
+  background-color: #fff;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.radio-option input[type="radio"]::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background-color: #228b22;
+  transform: scale(0);
+  transition: transform 0.2s ease;
+}
+
+.radio-option input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+.radio-option input[type="radio"]:focus {
+  outline: none;
+  border-color: #228b22;
+  box-shadow: 0 0 0 3px rgba(34, 139, 34, 0.12);
 }
 
 .radio-option span {
   font-size: 14px;
-  color: #333;
+  color: #000;
 }
 
 .radio-option:hover span {
-  color: #228b22;
+  color: #000;
 }
 
 .schedule-section {

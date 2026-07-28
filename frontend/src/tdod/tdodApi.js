@@ -26,17 +26,8 @@ async function fetchJson(url, options = {}) {
   return data;
 }
 
-export async function getCcpfVariables() {
-  const { projectId, versionId, levelId } = CCPF;
-
-  try {
-    return await fetchJson(
-      `/gw/api/tdod/projects/${projectId}/versions/${versionId}/levels/${levelId}/variables`
-    );
-  } catch (e) {
-    // Fallback fixo (quando gateway/TDM não estão disponíveis).
-    // Mantém o formulário funcional e com dropdowns populados conforme telas fornecidas.
-    return [
+function buildCcpfVariablesFallback(error) {
+  const fallback = [
       {
         variableName: CCPF.names.ambiente,
         displayType: "RB",
@@ -113,6 +104,32 @@ export async function getCcpfVariables() {
         defined: true,
       },
     ];
+
+  fallback.__fallback = true;
+  fallback.__fallbackReason =
+    error?.message || "Falha ao carregar metadados reais do TDM.";
+
+  return fallback;
+}
+
+export async function getCcpfVariables() {
+  const { projectId, versionId, levelId } = CCPF;
+
+  try {
+    const data = await fetchJson(
+      `/gw/api/tdod/projects/${projectId}/versions/${versionId}/levels/${levelId}/variables`
+    );
+
+    if (Array.isArray(data)) {
+      data.__fallback = false;
+      data.__fallbackReason = "";
+    }
+
+    return data;
+  } catch (e) {
+    // Fallback fixo (quando gateway/TDM não estão disponíveis).
+    // Mantém o formulário funcional e com dropdowns populados conforme telas fornecidas.
+    return buildCcpfVariablesFallback(e);
   }
 }
 

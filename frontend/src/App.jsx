@@ -216,10 +216,55 @@ function App() {
   const [activeCatalog, setActiveCatalog] = useState(null);
   const [mockFormData, setMockFormData] = useState({});
   const [jobFlowStatus, setJobFlowStatus] = useState(null);
+  const [friendlyOutcome, setFriendlyOutcome] = useState(null);
+  const [connectionStatus, setConnectionStatus] = useState({
+    state: "checking",
+    label: "Validando conexão...",
+  });
 
-  // Mock: não carregar projetos do TDM
   useEffect(() => {
-    // mantendo o hook para não alterar demais a estrutura do componente
+    let cancelled = false;
+
+    const checkGatewayConnection = async () => {
+      try {
+        setConnectionStatus({
+          state: "checking",
+          label: "Validando conexão...",
+        });
+
+        const response = await fetch(`${GATEWAY_BASE_URL}/health`);
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("application/json")
+          ? await response.json()
+          : null;
+
+        if (!response.ok) {
+          throw new Error(data?.message || "Gateway indisponível");
+        }
+
+        if (!cancelled) {
+          setConnectionStatus({
+            state: "online",
+            label: "Conectado ao gateway/TDM",
+          });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setConnectionStatus({
+            state: "offline",
+            label: "Sem conexão com gateway/TDM",
+          });
+        }
+      }
+    };
+
+    checkGatewayConnection();
+    const intervalId = window.setInterval(checkGatewayConnection, 15000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   // Mock: ao selecionar um projeto, popula catálogos mockados (por enquanto só para "emprestimos")
@@ -271,6 +316,8 @@ function App() {
     null;
 
   const pollJobUntilCompleted = async (jobId, maxAttempts = 20, delayMs = 5000) => {
+    let lastData = null;
+
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       setJobFlowStatus(`Consultando status do job ${jobId} (${attempt}/${maxAttempts})...`);
 
@@ -287,6 +334,8 @@ function App() {
             : data?.message || data?.details || "Erro ao consultar status do job";
         throw new Error(message);
       }
+
+      lastData = data;
 
       const statusValue = data?.data?.status || data?.status || "";
       setJobFlowStatus(`Job ${jobId}: status ${statusValue || "desconhecido"}.`);
@@ -310,7 +359,11 @@ function App() {
       }
     }
 
-    throw new Error(`Timeout aguardando o job ${jobId} ficar Completed.`);
+    return {
+      ...(lastData && typeof lastData === "object" ? lastData : {}),
+      timedOut: true,
+      timeoutJobId: jobId,
+    };
   };
 
   const downloadCompletedArtifact = async (jobId) => {
@@ -339,6 +392,7 @@ function App() {
   const handleContaCorrentePFSubmit = async (formData) => {
     setLoading(true);
     setResult(null);
+    setFriendlyOutcome(null);
     setJobFlowStatus("Preparando envio do request...");
 
     const getVal = (key, fallback) => {
@@ -556,8 +610,9 @@ function App() {
         const maStatusData = await pollJobUntilCompleted(maJobId, 24, 5000);
         const maFinalStatus = maStatusData?.data?.status || maStatusData?.status || "desconhecido";
         const maCompleted = !!maStatusData?.completed || String(maFinalStatus).toLowerCase() === "completed";
+        const maTimedOut = !!maStatusData?.timedOut;
 
-        if (!maCompleted) {
+        if (!maCompleted && !maTimedOut) {
           const maStatusMessage =
             maStatusData?.data?.statusMessage ||
             maStatusData?.data?.runningStatus ||
@@ -584,13 +639,56 @@ function App() {
           ...maData,
           finalStatus: maFinalStatus,
           statusDetails: maStatusData,
+          timedOut: maTimedOut,
         };
 
-        setJobFlowStatus(
-          `ZIP da abertura baixado em ${
-            data?.savedZipFile || `job/job-${effectiveJobId}.zip`
-          }. Agência do log: ${agenciaGerada || "n/d"}. Conta do log: ${contaGerada || "n/d"}. Habilitar Conta MA concluído com status ${maFinalStatus}${maJobId ? ` (job ${maJobId})` : ""}.`
-        );
+        if (maTimedOut) {
+          const friendlyMessage =
+            `Conta criada com sucesso.\n` +
+            `Agência: ${agenciaGerada || getVal("p_agencia", "n/d")}\n` +
+            `Conta: ${contaGerada || "n/d"}\n` +
+            `A etapa "Habilitar Conta MA" não foi concluída dentro do tempo esperado.\n` +
+            `O processo pode continuar rodando no TDM.\n` +
+            `Acompanhe o job ${maJobId} em Submitted Requests.`;
+
+          setFriendlyOutcome({
+            type: "warning",
+            title: "Conta criada com pendência na Habilitação MA",
+            lines: [
+              "Conta criada com sucesso.",
+              `Agência: ${agenciaGerada || getVal("p_agencia", "n/d")}`,
+              `Conta: ${contaGerada || "n/d"}`,
+              'A etapa "Habilitar Conta MA" não foi concluída dentro do tempo esperado.',
+              "O processo pode continuar rodando no TDM.",
+              `Acompanhe o job ${maJobId} em Submitted Requests.`,
+            ],
+          });
+
+          setJobFlowStatus(
+            `Conta criada com sucesso. Agência ${agenciaGerada || getVal("p_agencia", "n/d")} e conta ${
+              contaGerada || "n/d"
+            } identificadas. A etapa Habilitar Conta MA não foi concluída dentro do tempo esperado e o processo pode continuar rodando no TDM (job ${maJobId}).`
+          );
+
+          alert(friendlyMessage);
+        } else {
+          setFriendlyOutcome({
+            type: "success",
+            title: "Conta criada e Habilitação MA concluída",
+            lines: [
+              "Conta criada com sucesso.",
+              `Agência: ${agenciaGerada || getVal("p_agencia", "n/d")}`,
+              `Conta: ${contaGerada || "n/d"}`,
+              `Habilitar Conta MA concluído com sucesso no job ${maJobId}.`,
+            ],
+          });
+
+          setJobFlowStatus(
+            `ZIP da abertura baixado em ${
+              data?.savedZipFile || `job/job-${effectiveJobId}.zip`
+            }. Agência do log: ${agenciaGerada || "n/d"}. Conta do log: ${contaGerada || "n/d"}. Habilitar Conta MA concluído com status ${maFinalStatus}${maJobId ? ` (job ${maJobId})` : ""}.`
+          );
+        }
       } else {
         setJobFlowStatus(
           `ZIP da abertura baixado em ${
@@ -599,17 +697,19 @@ function App() {
         );
       }
 
-      alert(
-        `Job pai ${data?.requestedJobId || jobId} concluído com sucesso.\nJob filho usado para o ZIP: ${
-          data?.childJobId || effectiveJobId
-        }\nArtefato salvo em ${data?.savedZipFile || `job/job-${effectiveJobId}.zip`}${
-          maResult
-            ? `\nHabilitar Conta MA concluído com sucesso. Job: ${
-                maResult?.data?.jobId || maResult?.data?.id || "n/d"
-              }\nStatus final da MA: ${maResult?.finalStatus || "Completed"}`
-            : "\nHabilitar Conta MA não executado porque o ambiente não é TU."
-        }`
-      );
+      if (!maResult?.timedOut) {
+        alert(
+          `Job pai ${data?.requestedJobId || jobId} concluído com sucesso.\nJob filho usado para o ZIP: ${
+            data?.childJobId || effectiveJobId
+          }\nArtefato salvo em ${data?.savedZipFile || `job/job-${effectiveJobId}.zip`}${
+            maResult
+              ? `\nHabilitar Conta MA concluído com sucesso. Job: ${
+                  maResult?.data?.jobId || maResult?.data?.id || "n/d"
+                }\nStatus final da MA: ${maResult?.finalStatus || "Completed"}`
+              : "\nHabilitar Conta MA não executado porque o ambiente não é TU."
+          }`
+        );
+      }
 
       setResult({
         request: data?.tdmResponse || data,
@@ -721,7 +821,13 @@ function App() {
             <span className="brand-divider">|</span>
             <span className="portal-name">PORTAL TDM NEGÓCIOS</span>
           </div>
-          <div className="user-badge">Olá, m605128</div>
+          <div className="navbar-status-group">
+            <div className={`connection-badge connection-badge--${connectionStatus.state}`}>
+              <span className="connection-dot" />
+              <span>{connectionStatus.label}</span>
+            </div>
+            <div className="user-badge">Olá, m605128</div>
+          </div>
         </div>
       </header>
 
@@ -946,6 +1052,20 @@ function App() {
             </div>
             <div className="results-body">
               <p>{jobFlowStatus}</p>
+            </div>
+          </section>
+        )}
+
+        {friendlyOutcome && (
+          <section className="results-card">
+            <div className="results-header">
+              <h2>{friendlyOutcome.type === "warning" ? "⚠️ Resultado do Processo" : "✅ Resultado do Processo"}</h2>
+            </div>
+            <div className="results-body">
+              <p><strong>{friendlyOutcome.title}</strong></p>
+              {friendlyOutcome.lines.map((line, index) => (
+                <p key={`${friendlyOutcome.type}-${index}`}>{line}</p>
+              ))}
             </div>
           </section>
         )}

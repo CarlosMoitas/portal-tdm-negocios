@@ -38,6 +38,10 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [dropdownOptions, setDropdownOptions] = useState(null);
+  const [tdmConnectionDetails, setTdmConnectionDetails] = useState({
+    mode: "checking",
+    message: "Validando metadados do TDM...",
+  });
 
   // Predefined variables (como no Portal TDM)
   // - Default Values: usa defaults vindos do TDOD (variableDefaultValue)
@@ -129,6 +133,12 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
     try {
       const meta = await getCcpfVariables();
       setTdodMeta(meta);
+      setTdmConnectionDetails({
+        mode: meta?.__fallback ? "degraded" : "online",
+        message: meta?.__fallback
+          ? `Formulário carregado em modo contingência. Motivo: ${meta.__fallbackReason}`
+          : "Metadados do formulário carregados diretamente do TDM.",
+      });
 
       // Inicializa varState com defaults do TDOD (variableDefaultValue) quando existir.
       let initialState = (meta || []).map((v) => ({
@@ -248,6 +258,10 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
     } catch (e) {
       console.error("Erro ao carregar TDOD (CCPF):", e);
       setError(e?.message || String(e));
+      setTdmConnectionDetails({
+        mode: "offline",
+        message: e?.message || "Falha ao carregar metadados do TDM.",
+      });
     } finally {
       setBusy(false);
     }
@@ -717,6 +731,29 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
           <div className="progress-fill" style={{ width: "100%" }} />
         </div>
         <div className="step-indicator">Running Publish Job Count: 0</div>
+      </div>
+
+      <div
+        className={
+          tdmConnectionDetails.mode === "online"
+            ? "ccpf-success"
+            : tdmConnectionDetails.mode === "degraded"
+              ? "ccpf-warning"
+              : tdmConnectionDetails.mode === "offline"
+                ? "ccpf-error"
+                : "ccpf-loading"
+        }
+      >
+        <strong>
+          {tdmConnectionDetails.mode === "online"
+            ? "Conexão do formulário com TDM concluída"
+            : tdmConnectionDetails.mode === "degraded"
+              ? "Conexão parcial do formulário com TDM"
+              : tdmConnectionDetails.mode === "offline"
+                ? "Falha na conexão do formulário com TDM"
+                : "Validando conexão do formulário com TDM"}
+        </strong>
+        <div>{tdmConnectionDetails.message}</div>
       </div>
 
       {error ? (
