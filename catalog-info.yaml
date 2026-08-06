@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+
+metadata:
+  name: portal-tdm-negocios
+  description: Portal TDM Negócios desenvolvido com React, Vite e Node.js
+  tags:
+    - react
+    - vite
+    - nodejs
+
+spec:
+  type: website
+  lifecycle: production
+  owner: guest
