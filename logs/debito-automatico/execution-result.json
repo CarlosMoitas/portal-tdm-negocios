@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "routine": "debito-automatico",
+  "requestedJobId": 2406187,
+  "childJobId": 2406188,
+  "effectiveJobId": 2406188,
+  "parentStatus": "Completed",
+  "childStatus": "Completed",
+  "savedZipFile": "job/job-2406187.zip",
+  "effectiveSavedZipFile": "job/job-2406188.zip",
+  "sizeBytes": 882,
+  "logs": {
+    "payload": "logs/debito-automatico/requests-last.json",
+    "response": "logs/debito-automatico/requests-last.response.json",
+    "status": "logs/debito-automatico/job-2406187.status.json"
+  }
+}

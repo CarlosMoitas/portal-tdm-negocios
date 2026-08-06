@@ -1,0 +1,66 @@
+{
+  "jobPubParams": {
+    "scheduledDateTimeInMillisec": "2026-07-31T00:20:30.320Z",
+    "almjobs": [],
+    "rallyJobs": [],
+    "jobParams": [],
+    "publishJobs": [
+      {
+        "batchEngineThread": "ANY",
+        "dataSourceProfile": "DB204P",
+        "dataTargetProfile": "DB204P",
+        "description": "",
+        "jobTitle": "Group Job",
+        "levelID": 4588,
+        "publishVariables": [
+          {
+            "name": "P_AGENCIA_MA",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "3995"
+          },
+          {
+            "name": "P_CONTA_MA",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "532659"
+          },
+          {
+            "name": "p_projeto_jira",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "CPTDM-CORPORATIVO | TDM"
+          }
+        ],
+        "seq": 1,
+        "vtfnodeDesc": "Habilitar Conta MA TU",
+        "vtfnodeID": "420",
+        "vtfnodeName": "Habilitar Conta MA TU",
+        "iterations": 1,
+        "csvDelimiter": null,
+        "csvQuotationMarks": null,
+        "configurationId": 3019
+      }
+    ],
+    "testMatches": [],
+    "exportJobs": [],
+    "scheduledDt": "2026-07-31T00:20:30.320Z",
+    "selfServiceEmailMandate": false,
+    "email": "carlos.andremoitas@emeal.nttdata.com",
+    "globalThreadName": "ANY",
+    "scheduledDateTimeInMillis": 1785457230320,
+    "currentDay": 30,
+    "currentMonth": 7,
+    "currentYear": 2026,
+    "globalSourceConnection": "DB204P",
+    "globalTargetConnection": "DB204P",
+    "jobSubmissionOrder": "0",
+    "jobTitle": "Habilitar Conta MA Data Request",
+    "username": "m605128"
+  },
+  "dataDesign": {
+    "projectID": 3862,
+    "versionID": 3863
+  },
+  "advancedToggleFlag": true
+}

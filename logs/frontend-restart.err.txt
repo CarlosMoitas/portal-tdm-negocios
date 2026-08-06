@@ -1,0 +1,3 @@
+[2m17:09:07[22m [31m[1m[vite][22m[39m [31mhttp proxy error: /gw/health[39m
+Error: connect ECONNREFUSED 127.0.0.1:3001
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1645:16)

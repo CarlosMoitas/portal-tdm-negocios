@@ -1,131 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import './App.css';
 import ContaCorrentePFForm from './ContaCorrentePFForm';
 import bradescoLogo from '../../img/bradesco-logo-branco.png';
-
-const GATEWAY_BASE_URL = "/gw";
-
-function normalizeAmbienteValue(value) {
-  return String(value || "")
-    .trim()
-    .replace(/\s*\+\s*/g, " ")
-    .replace(/\s*-\s*/g, " - ")
-    .replace(/\s{2,}/g, " ");
-}
-
-function inferConnectionProfile(ambiente, configurationId) {
-  const normalizedAmbiente = normalizeAmbienteValue(ambiente).toUpperCase();
-  const normalizedConfigurationId = String(configurationId || "").trim();
-
-  if (
-    normalizedAmbiente.includes("NOVO TI") ||
-    normalizedConfigurationId === "2985" ||
-    normalizedConfigurationId === "2459"
-  ) {
-    return "PCM2AB";
-  }
-
-  return "DB204P";
-}
-
-function isTuAmbiente(ambiente) {
-  return normalizeAmbienteValue(ambiente).toUpperCase() === "PDB204P - TU";
-}
-
-function buildMaPayloadFromContaForm(formData, emailFromForm, contaGerada) {
-  const getVal = (key, fallback) => {
-    const v = formData?.[key];
-    if (v === undefined || v === null) return fallback;
-    const s = String(v).trim();
-    return s === "" ? fallback : s;
-  };
-
-  const ambienteSelecionado = normalizeAmbienteValue(
-    getVal("p_ambiente_gerar_conta", "PDB204P - TU")
-  );
-
-  if (!isTuAmbiente(ambienteSelecionado)) {
-    return null;
-  }
-
-  const now = new Date();
-
-  return {
-    jobPubParams: {
-      scheduledDateTimeInMillisec: now.toISOString(),
-      almjobs: [],
-      rallyJobs: [],
-      jobParams: [],
-      publishJobs: [
-        {
-          batchEngineThread: "ANY",
-          dataSourceProfile: "",
-          dataTargetProfile: "",
-          description: "",
-          jobTitle: "Group Job",
-          levelID: 4588,
-          publishVariables: [
-            {
-              name: "P_AGENCIA_MA",
-              preResolveError: "",
-              preResolveValue: "",
-              value: getVal("p_agencia", "3995"),
-            },
-            {
-              name: "P_CONTA_MA",
-              preResolveError: "",
-              preResolveValue: "",
-              value: String(contaGerada || "").trim(),
-            },
-            {
-              name: "p_projeto_jira",
-              preResolveError: "",
-              preResolveValue: "",
-              value: getVal("p_projeto_jira", "CPTDM-CORPORATIVO | TDM"),
-            },
-          ],
-          seq: 1,
-          vtfnodeDesc: "Habilitar Conta MA TU",
-          vtfnodeID: "420",
-          vtfnodeName: "Habilitar Conta MA TU",
-          iterations: 1,
-          csvDelimiter: null,
-          csvQuotationMarks: null,
-          configurationId: 3019,
-        },
-      ],
-      testMatches: [],
-      exportJobs: [],
-      scheduledDt: now.toISOString(),
-      selfServiceEmailMandate: false,
-      email: emailFromForm,
-      globalThreadName: "ANY",
-      scheduledDateTimeInMillis: now.getTime(),
-      currentDay: now.getDate(),
-      currentMonth: now.getMonth() + 1,
-      currentYear: now.getFullYear(),
-      globalSourceConnection: "DB204P",
-      globalTargetConnection: "",
-      jobSubmissionOrder: "0",
-      jobTitle: "Habilitar Conta MA Data Request",
-      username: "m605128",
-    },
-    dataDesign: {
-      projectID: 3862,
-      versionID: 3863,
-    },
-    advancedToggleFlag: true,
-  };
-}
+import {
+  buildContaCorrentePfPayload,
+  buildDebitoAutomaticoPayloadFromContaForm,
+  buildMaPayloadFromContaForm,
+} from './builders/ccpfPayloadBuilders';
+import { PROJECTS, getSelectedProjectMeta } from './config/projects';
+import { MOCK_CATALOGS } from './mocks/catalogs.mock';
+import {
+  checkGatewayHealth,
+  fetchJobStatus,
+  submitAndDownloadRequest,
+  submitDebitoAutomaticoRequest,
+  submitRawDebugRequest,
+} from './services/gatewayApi';
 
 function App() {
-  // Mock (sem buscar no TDM)
-  const projects = [
-    { id: 'abertura-contas', name: 'Abertura de Contas', tdmProjectName: 'Abertura de Contas', tdmVersionName: '1.0', tdmProjectId: 2476, tdmVersionId: 2477 },
-    { id: 'emprestimos', name: 'Empréstimos' },
-    { id: 'cartoes', name: 'Cartões' },
-    { id: 'cadastro', name: 'Cadastro' },
-  ];
   const [selectedProject, setSelectedProject] = useState('');
   // IDs efetivos usados para buscar catálogos e montar payload de request.
   // Não devem ter valores default fixos, senão o portal pode montar request com projeto/versão errados
@@ -134,87 +26,34 @@ function App() {
   const [versionId, setVersionId] = useState('');
   const [catalogs, setCatalogs] = useState([]);
   const [filteredCatalogs, setFilteredCatalogs] = useState([]);
+  const [catalogSearch, setCatalogSearch] = useState('');
 
-  const MOCK_CATALOGS = {
-    'abertura-contas': [
-      {
-        id: 'cta-001',
-        name: 'Débito Automático',
-        projectName: 'Contas',
-        versionName: '1.0',
-        fields: [
-          { key: 'tipoDebito', label: 'Tipo de Débito', type: 'text', placeholder: 'Ex.: Energia Elétrica' },
-          { key: 'codigoConvenio', label: 'Código do Convênio', type: 'text', placeholder: 'Ex.: 123456' },
-          { key: 'agencia', label: 'Agência', type: 'text', placeholder: 'Ex.: 1234' },
-          { key: 'conta', label: 'Conta', type: 'text', placeholder: 'Ex.: 12345-6' },
-          { key: 'cpfCnpj', label: 'CPF/CNPJ', type: 'text', placeholder: 'Digite o documento' },
-        ],
-      },
-      {
-        id: 'cta-002',
-        name: 'Extrato de Contas Correntes',
-        projectName: 'Contas',
-        versionName: '1.0',
-        fields: [],
-      },
-      {
-        id: 'cta-003',
-        name: 'Agendar Débito Automático',
-        projectName: 'Abertura de Contas',
-        versionName: '1.0',
-        projectId: 2476,
-        versionId: 2477,
-        fields: [],
-      },
-    ],
-    emprestimos: [
-      {
-        id: 'emp-001',
-        name: 'Empréstimos - Simulação',
-        projectName: 'Emprestimos',
-        versionName: '1.0',
-        fields: [],
-      },
-      {
-        id: 'emp-002',
-        name: 'Empréstimos - Contratação',
-        projectName: 'Emprestimos',
-        versionName: '1.0',
-        fields: [],
-      },
-    ],
-    cadastro: [
-      {
-        id: 'cad-001',
-        name: 'Gerar CPF/CNPJ',
-        projectName: 'Cadastro',
-        versionName: '1.0',
-        fields: [],
-      },
-      {
-        id: 'cad-002',
-        name: 'Alterar Dados de Cliente',
-        projectName: 'Cadastro',
-        versionName: '1.0',
-        fields: [],
-      },
-    ],
-    cartoes: [
-      {
-        id: 'crd-001',
-        name: 'Geração de Cartões/Faturas',
-        projectName: 'Cartões',
-        versionName: '1.0',
-        fields: [],
-      },
-    ],
-  };
+  const globalCatalogs = useMemo(
+    () =>
+      Object.entries(MOCK_CATALOGS).flatMap(([sourceProjectId, projectCatalogs]) => {
+        const projectMeta = getSelectedProjectMeta(sourceProjectId);
+
+        return projectCatalogs.map((catalog) => ({
+          ...catalog,
+          sourceProjectId,
+          projectName: catalog.projectName || projectMeta?.name || sourceProjectId,
+          projectId: catalog.projectId ?? projectMeta?.tdmProjectId ?? sourceProjectId,
+          versionId: catalog.versionId ?? projectMeta?.tdmVersionId ?? null,
+        }));
+      }),
+    []
+  );
+
   const [inputs, setInputs] = useState({});
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [selectedCatalogId, setSelectedCatalogId] = useState(null);
   const [activeCatalog, setActiveCatalog] = useState(null);
   const [mockFormData, setMockFormData] = useState({});
+  // Ambiente escolhido diretamente no card (ex.: cta-004), antes de entrar
+  // na tela do formulário. Usa a mesma variável TDOD "p_ambiente_gerar_conta"
+  // já utilizada no envio do request de Contas Correntes - PF.
+  const [cardAmbiente, setCardAmbiente] = useState({});
   const [jobFlowStatus, setJobFlowStatus] = useState(null);
   const [friendlyOutcome, setFriendlyOutcome] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState({
@@ -232,15 +71,7 @@ function App() {
           label: "Validando conexão...",
         });
 
-        const response = await fetch(`${GATEWAY_BASE_URL}/health`);
-        const contentType = response.headers.get("content-type") || "";
-        const data = contentType.includes("application/json")
-          ? await response.json()
-          : null;
-
-        if (!response.ok) {
-          throw new Error(data?.message || "Gateway indisponível");
-        }
+        await checkGatewayHealth();
 
         if (!cancelled) {
           setConnectionStatus({
@@ -267,16 +98,57 @@ function App() {
     };
   }, []);
 
-  // Mock: ao selecionar um projeto, popula catálogos mockados (por enquanto só para "emprestimos")
+  // Ao selecionar um projeto, carrega automaticamente os catálogos mockados
+  // desse projeto, sem exigir o clique no botão "Buscar Catálogos".
   useEffect(() => {
     setActiveCatalog(null);
-    setCatalogs([]);
-    setFilteredCatalogs([]);
+    setCatalogs(selectedProject ? MOCK_CATALOGS[selectedProject] || [] : []);
+    setCatalogSearch('');
   }, [selectedProject]);
+
+  // A busca atua somente sobre a lista exibida: não altera os cards carregados,
+  // o catálogo em execução, nem qualquer payload da jornada encadeada.
+  // Sem projeto selecionado, procura em todos os cards disponíveis.
+  useEffect(() => {
+    const normalizedSearch = catalogSearch
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
+
+    const sourceCatalogs = selectedProject ? catalogs : globalCatalogs;
+
+    if (!normalizedSearch) {
+      // Sem termo de busca: exibe todos os cards do projeto selecionado
+      // ou, se nenhum projeto foi escolhido, todos os cards de todos os
+      // projetos (globalCatalogs). Ao digitar, a busca continua global.
+      setFilteredCatalogs(sourceCatalogs);
+      return;
+    }
+
+    setFilteredCatalogs(
+      sourceCatalogs.filter((catalog) => {
+        const searchableContent = [
+          catalog?.id,
+          catalog?.name,
+          catalog?.description,
+          catalog?.projectName,
+          catalog?.sourceProjectId,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase();
+
+        return searchableContent.includes(normalizedSearch);
+      })
+    );
+  }, [catalogs, catalogSearch, globalCatalogs, selectedProject]);
 
   // Atualizar IDs quando seleções mudam
   useEffect(() => {
-    const selectedProjectMeta = projects.find((proj) => proj.id === selectedProject);
+    const selectedProjectMeta = getSelectedProjectMeta(selectedProject);
 
     if (selectedProjectMeta?.id === 'abertura-contas') {
       setProjectId(String(selectedProjectMeta.tdmProjectId));
@@ -297,13 +169,6 @@ function App() {
   //   // Mock: desativado (não buscar do TDM)
   // };
 
-  const carregarCatalogos = () => {
-    const nextCatalogs = MOCK_CATALOGS[selectedProject] || [];
-    setCatalogs(nextCatalogs);
-    setFilteredCatalogs(nextCatalogs);
-    setActiveCatalog(null);
-  };
-
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const extractJobId = (payload) =>
@@ -321,19 +186,7 @@ function App() {
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       setJobFlowStatus(`Consultando status do job ${jobId} (${attempt}/${maxAttempts})...`);
 
-      const response = await fetch(`${GATEWAY_BASE_URL}/api/jobs/${jobId}/status`);
-      const contentType = response.headers.get("content-type") || "";
-      const data = contentType.includes("application/json")
-        ? await response.json()
-        : await response.text();
-
-      if (!response.ok) {
-        const message =
-          typeof data === "string"
-            ? data
-            : data?.message || data?.details || "Erro ao consultar status do job";
-        throw new Error(message);
-      }
+      const data = await fetchJobStatus(jobId);
 
       lastData = data;
 
@@ -366,173 +219,21 @@ function App() {
     };
   };
 
-  const downloadCompletedArtifact = async (jobId) => {
-    setJobFlowStatus(`Baixando artefato do job ${jobId}...`);
-
-    const response = await fetch(`${GATEWAY_BASE_URL}/api/jobs/${jobId}/download-artifact`, {
-      method: "POST",
-    });
-
-    const contentType = response.headers.get("content-type") || "";
-    const data = contentType.includes("application/json")
-      ? await response.json()
-      : await response.text();
-
-    if (!response.ok) {
-      const message =
-        typeof data === "string"
-          ? data
-          : data?.message || data?.details || "Erro ao baixar artefato do job";
-      throw new Error(message);
-    }
-
-    return data;
-  };
-
   const handleContaCorrentePFSubmit = async (formData) => {
     setLoading(true);
     setResult(null);
     setFriendlyOutcome(null);
     setJobFlowStatus("Preparando envio do request...");
 
-    const getVal = (key, fallback) => {
-      const v = formData?.[key];
-      if (v === undefined || v === null) return fallback;
-      const s = String(v).trim();
-      return s === "" ? fallback : s;
-    };
-
-    const emailFromForm = getVal("__request_email", "carlos.andremoitas@emeal.nttdata.com");
-    const scheduleMode = getVal("__schedule_mode", "now");
-    const scheduledFromForm = getVal("__scheduled_datetime", "");
-    const scheduledIso =
-      scheduleMode === "schedule" && scheduledFromForm
-        ? new Date(scheduledFromForm).toISOString()
-        : new Date().toISOString();
-
-    const ambienteSelecionado = normalizeAmbienteValue(
-      getVal("p_ambiente_gerar_conta", "PDB204P - TU")
-    );
-    const configurationId = getVal("__ccpf_configuration_id", 2982);
-    const resolvedConnectionProfile = inferConnectionProfile(ambienteSelecionado, configurationId);
-
-    const publishVariables = [
-      {
-        name: "p_ambiente_gerar_conta",
-        preResolveError: "",
-        preResolveValue: "",
-        value: ambienteSelecionado,
-      },
-      {
-        name: "p_SegmentoContaCorretePF",
-        preResolveError: "",
-        preResolveValue: "",
-        value: getVal("p_SegmentoContaCorretePF", "000-CLIENTE CLASSIC"),
-      },
-      {
-        name: "p_agencia",
-        preResolveError: "",
-        preResolveValue: "",
-        value: getVal("p_agencia", "448"),
-      },
-      {
-        name: "p_cpf",
-        preResolveError: "",
-        preResolveValue: "",
-        value: getVal("p_cpf", "0"),
-      },
-      {
-        name: "p_qtdcontas_ger",
-        preResolveError: "",
-        preResolveValue: "",
-        value: getVal("p_qtdcontas_ger", "1"),
-      },
-      {
-        name: "p_projeto_jira",
-        preResolveError: "",
-        preResolveValue: "",
-        value: getVal("p_projeto_jira", "CPTDM-CORPORATIVO | TDM"),
-      },
-      {
-        name: "p_tp_disp",
-        preResolveError: "",
-        preResolveValue: "",
-        value: getVal("p_tp_disp", "SEM DISPOSITIVO"),
-      },
-    ];
-
-    const rawRequestsPayload = {
-      jobPubParams: {
-        scheduledDateTimeInMillisec: scheduledIso,
-        almjobs: [],
-        rallyJobs: [],
-        jobParams: [],
-        publishJobs: [
-          {
-            batchEngineThread: "ANY",
-            dataSourceProfile: resolvedConnectionProfile,
-            dataTargetProfile: resolvedConnectionProfile,
-            description: "",
-            jobTitle: "Group Job",
-            levelID: 3309,
-            publishVariables,
-            seq: 1,
-            vtfnodeDesc: "02 - Conta Corrente PF",
-            vtfnodeID: "11020",
-            vtfnodeName: "02 - Conta Corrente PF",
-            iterations: 1,
-            csvDelimiter: null,
-            csvQuotationMarks: null,
-            configurationId: Number(configurationId),
-          },
-        ],
-        testMatches: [],
-        exportJobs: [],
-        scheduledDt: scheduledIso,
-        selfServiceEmailMandate: false,
-        email: emailFromForm,
-        globalThreadName: "ANY",
-        scheduledDateTimeInMillis: Date.now(),
-        currentDay: new Date().getDate(),
-        currentMonth: new Date().getMonth() + 1,
-        currentYear: new Date().getFullYear(),
-        globalSourceConnection: resolvedConnectionProfile,
-        globalTargetConnection: resolvedConnectionProfile,
-        jobSubmissionOrder: "0",
-        jobTitle: "Contas Correntes - PF Data Request",
-        username: "m605128",
-      },
-      dataDesign: {
-        projectID: 2476,
-        versionID: 2477,
-      },
-      advancedToggleFlag: true,
-    };
+    const {
+      emailFromForm,
+      payload: rawRequestsPayload,
+    } = buildContaCorrentePfPayload(formData);
 
     try {
       setJobFlowStatus("Enviando request ao gateway integrado e aguardando conclusão do job...");
 
-      const response = await fetch(`${GATEWAY_BASE_URL}/api/requests/submit-and-download`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Requested-With": "portal-tdm2",
-        },
-        body: JSON.stringify(rawRequestsPayload),
-      });
-
-      const contentType = response.headers.get("content-type") || "";
-      const data = contentType.includes("application/json")
-        ? await response.json()
-        : await response.text();
-
-      if (!response.ok) {
-        const message =
-          typeof data === "string"
-            ? data
-            : data?.message || data?.details || "Erro ao baixar ZIP automaticamente";
-        throw new Error(message);
-      }
+      const data = await submitAndDownloadRequest(rawRequestsPayload);
 
       const jobId = extractJobId(data);
 
@@ -577,29 +278,12 @@ function App() {
           );
         }
 
-        const maResponse = await fetch(`${GATEWAY_BASE_URL}/api/debug/requests-raw`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "portal-tdm2",
-          },
-          body: JSON.stringify(maPayload),
-        });
+        const maData = await submitRawDebugRequest(maPayload);
 
-        const maContentType = maResponse.headers.get("content-type") || "";
-        const maData = maContentType.includes("application/json")
-          ? await maResponse.json()
-          : await maResponse.text();
-
-        if (!maResponse.ok) {
-          const maMessage =
-            typeof maData === "string"
-              ? maData
-              : maData?.message || maData?.details || "Erro ao executar Habilitar Conta MA";
-          throw new Error(maMessage);
-        }
-
-        maResult = maData;
+        maResult = {
+          ...maData,
+          requestPayload: maPayload,
+        };
         const maJobId =
           maData?.data?.jobId || maData?.data?.id || maData?.jobId || maData?.id || null;
 
@@ -636,7 +320,7 @@ function App() {
         }
 
         maResult = {
-          ...maData,
+          ...maResult,
           finalStatus: maFinalStatus,
           statusDetails: maStatusData,
           timedOut: maTimedOut,
@@ -645,7 +329,7 @@ function App() {
         if (maTimedOut) {
           const friendlyMessage =
             `Conta criada com sucesso.\n` +
-            `Agência: ${agenciaGerada || getVal("p_agencia", "n/d")}\n` +
+            `Agência: ${agenciaGerada || formData?.p_agencia || "n/d"}\n` +
             `Conta: ${contaGerada || "n/d"}\n` +
             `A etapa "Habilitar Conta MA" não foi concluída dentro do tempo esperado.\n` +
             `O processo pode continuar rodando no TDM.\n` +
@@ -656,7 +340,7 @@ function App() {
             title: "Conta criada com pendência na Habilitação MA",
             lines: [
               "Conta criada com sucesso.",
-              `Agência: ${agenciaGerada || getVal("p_agencia", "n/d")}`,
+              `Agência: ${agenciaGerada || formData?.p_agencia || "n/d"}`,
               `Conta: ${contaGerada || "n/d"}`,
               'A etapa "Habilitar Conta MA" não foi concluída dentro do tempo esperado.',
               "O processo pode continuar rodando no TDM.",
@@ -665,7 +349,7 @@ function App() {
           });
 
           setJobFlowStatus(
-            `Conta criada com sucesso. Agência ${agenciaGerada || getVal("p_agencia", "n/d")} e conta ${
+            `Conta criada com sucesso. Agência ${agenciaGerada || formData?.p_agencia || "n/d"} e conta ${
               contaGerada || "n/d"
             } identificadas. A etapa Habilitar Conta MA não foi concluída dentro do tempo esperado e o processo pode continuar rodando no TDM (job ${maJobId}).`
           );
@@ -677,7 +361,7 @@ function App() {
             title: "Conta criada e Habilitação MA concluída",
             lines: [
               "Conta criada com sucesso.",
-              `Agência: ${agenciaGerada || getVal("p_agencia", "n/d")}`,
+              `Agência: ${agenciaGerada || formData?.p_agencia || "n/d"}`,
               `Conta: ${contaGerada || "n/d"}`,
               `Habilitar Conta MA concluído com sucesso no job ${maJobId}.`,
             ],
@@ -686,15 +370,71 @@ function App() {
           setJobFlowStatus(
             `ZIP da abertura baixado em ${
               data?.savedZipFile || `job/job-${effectiveJobId}.zip`
-            }. Agência do log: ${agenciaGerada || "n/d"}. Conta do log: ${contaGerada || "n/d"}. Habilitar Conta MA concluído com status ${maFinalStatus}${maJobId ? ` (job ${maJobId})` : ""}.`
+            }. Agência do log: ${agenciaGerada || "n/d"}. Conta do log: ${contaGerada || "n/d"}. Habilitar Conta MA concluído com status ${maFinalStatus}${maJobId ? ` (job ${maJobId})` : ""}. Iniciando Débito Automático - Pagamentos...`
+          );
+
+          const debitoAutomaticoPayload = buildDebitoAutomaticoPayloadFromContaForm(
+            formData,
+            emailFromForm,
+            contaGerada
+          );
+          const debitoAutomaticoData = await submitDebitoAutomaticoRequest(
+            debitoAutomaticoPayload
+          );
+          const debitoAutomaticoJobId =
+            debitoAutomaticoData?.requestedJobId ||
+            debitoAutomaticoData?.tdmResponse?.jobId ||
+            debitoAutomaticoData?.tdmResponse?.id ||
+            null;
+          const debitoAutomaticoEffectiveJobId =
+            debitoAutomaticoData?.effectiveJobId ||
+            debitoAutomaticoData?.childJobId ||
+            debitoAutomaticoJobId;
+
+          if (
+            String(debitoAutomaticoData?.parentStatus || "").toLowerCase() !== "completed"
+          ) {
+            throw new Error(
+              `Débito Automático não foi concluído. Status do job ${debitoAutomaticoJobId || "n/d"}: ${
+                debitoAutomaticoData?.parentStatus || "desconhecido"
+              }.`
+            );
+          }
+
+          maResult = {
+            ...maResult,
+            debitoAutomatico: debitoAutomaticoData,
+          };
+
+          setFriendlyOutcome({
+            type: "success",
+            title: "Conta criada, Habilitação MA e Débito Automático concluídos",
+            lines: [
+              "Conta criada com sucesso.",
+              `Agência: ${agenciaGerada || formData?.p_agencia || "n/d"}`,
+              `Conta: ${contaGerada || "n/d"}`,
+              `Habilitar Conta MA concluído com sucesso no job ${maJobId}.`,
+              `Débito Automático - Pagamentos concluído no job ${debitoAutomaticoJobId || "n/d"}${
+                debitoAutomaticoEffectiveJobId &&
+                debitoAutomaticoEffectiveJobId !== debitoAutomaticoJobId
+                  ? ` (job filho ${debitoAutomaticoEffectiveJobId})`
+                  : ""
+              }.`,
+              `ZIP salvo em: ${debitoAutomaticoData?.savedZipFile || "n/d"}`,
+            ],
+          });
+
+          setJobFlowStatus(
+            `Habilitar Conta MA concluído (job ${maJobId}). Débito Automático - Pagamentos concluído com status ${
+              debitoAutomaticoData?.parentStatus
+            } no job pai ${debitoAutomaticoJobId || "n/d"}${
+              debitoAutomaticoEffectiveJobId &&
+              debitoAutomaticoEffectiveJobId !== debitoAutomaticoJobId
+                ? ` e job filho ${debitoAutomaticoEffectiveJobId}`
+                : ""
+            }. ZIP salvo em ${debitoAutomaticoData?.savedZipFile || "n/d"}.`
           );
         }
-      } else {
-        setJobFlowStatus(
-          `ZIP da abertura baixado em ${
-            data?.savedZipFile || `job/job-${effectiveJobId}.zip`
-          }. Habilitar Conta MA não foi executado porque o ambiente não é TU.`
-        );
       }
 
       if (!maResult?.timedOut) {
@@ -705,8 +445,20 @@ function App() {
             maResult
               ? `\nHabilitar Conta MA concluído com sucesso. Job: ${
                   maResult?.data?.jobId || maResult?.data?.id || "n/d"
-                }\nStatus final da MA: ${maResult?.finalStatus || "Completed"}`
-              : "\nHabilitar Conta MA não executado porque o ambiente não é TU."
+                }\nStatus final da MA: ${maResult?.finalStatus || "Completed"}${
+                  maResult?.debitoAutomatico
+                    ? `\nDébito Automático - Pagamentos concluído com sucesso. Job: ${
+                        maResult.debitoAutomatico.requestedJobId ||
+                        maResult.debitoAutomatico.tdmResponse?.jobId ||
+                        "n/d"
+                      }\nStatus final do Débito Automático: ${
+                        maResult.debitoAutomatico.parentStatus || "Completed"
+                      }\nZIP do Débito Automático: ${
+                        maResult.debitoAutomatico.savedZipFile || "n/d"
+                      }`
+                    : ""
+                }`
+              : "\nHabilitar Conta MA não executado."
           }`
         );
       }
@@ -755,6 +507,29 @@ function App() {
       String(catalogName).toLowerCase().includes('contas correntes')
     );
   };
+
+  // Payload de teste fixo para o card paralelo cta-004. Usa os mesmos nomes
+  // de variáveis TDOD já consumidos por buildContaCorrentePfPayload/
+  // buildMaPayloadFromContaForm/buildDebitoAutomaticoPayloadFromContaForm,
+  // preservando 100% da lógica de cards encadeados já validada no cta-003.
+  // Valores baseados no último payload válido de Contas Correntes - PF
+  // gerado com sucesso no ambiente PDB204P - TU.
+  const buildFixedTestFormData = (ambiente) => ({
+    p_ambiente_gerar_conta: ambiente || 'PDB204P - TU',
+    p_SegmentoContaCorretePF: '000-CLIENTE CLASSIC',
+    p_agencia: '3995',
+    p_cpf: '0',
+    p_qtdcontas_ger: '1',
+    p_projeto_jira: 'CPTDM-CORPORATIVO | TDM',
+    p_tp_disp: 'SEM DISPOSITIVO',
+    __ccpf_tipo_conta_pf: '02 - Conta Corrente PF',
+    __ccpf_configuration_id: '2982',
+    __request_email: 'carlos.andremoitas@emeal.nttdata.com',
+    __schedule_mode: 'now',
+    __scheduled_datetime: '',
+    __predefined_variables_mode: 'default',
+    defaultParamsLoaded: true,
+  });
 
   const isDebitoAutomaticoCatalog = (catalogName) => {
     if (!catalogName) return false;
@@ -839,35 +614,49 @@ function App() {
           </div>
           <div className="filter-grid">
             <div className="input-group">
-              <label>Projeto</label>
+              <label>Catálogos</label>
               <select
                 value={selectedProject}
                 onChange={(e) => {
                   const nextProject = e.target.value;
                   setSelectedProject(nextProject);
 
-                  // Sempre que troca projeto/versão, zera a lista para evitar “estado fantasma”
-                  setCatalogs([]);
-                  setActiveCatalog(null);
-
+                  // O useEffect de [selectedProject] já carrega automaticamente
+                  // os catálogos do projeto escolhido (ou limpa, se vazio),
+                  // então não é necessário zerar manualmente aqui.
                   console.log('[ui] projeto selecionado', nextProject);
                 }}
               >
-                <option value="">-- Selecione um Projeto --</option>
-                {projects.map((proj) => (
+                <option value="">-- Selecione --</option>
+                {PROJECTS.map((proj) => (
                   <option key={proj.id} value={proj.id}>
                     {proj.name || proj.id}
                   </option>
                 ))}
               </select>
             </div>
-            <button
-              onClick={carregarCatalogos}
-              disabled={!selectedProject}
-              className="btn-primary"
-            >
-              Buscar Catálogos
-            </button>
+            <div className="input-group catalog-search-group">
+              <label htmlFor="catalog-search">Buscar card ou catálogo</label>
+              <div className="catalog-search-control">
+                <svg
+                  className="catalog-search-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
+                </svg>
+                <input
+                  id="catalog-search"
+                  type="search"
+                  value={catalogSearch}
+                  onChange={(event) => setCatalogSearch(event.target.value)}
+                  placeholder="Ex.: contas, débito ou ID"
+                  disabled={loading || !!activeCatalog}
+                  aria-label="Buscar card ou catálogo em todos os projetos"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -875,8 +664,16 @@ function App() {
         <section className="catalog-section">
           {filteredCatalogs.length === 0 && !loading && (
             <div className="empty-state">
-              <p>Nenhum catálogo ativo carregado.</p>
-              <small>Selecione um Projeto acima para ver os cards.</small>
+              <p>
+                {catalogSearch.trim()
+                  ? 'Nenhum catálogo encontrado.'
+                  : 'Nenhum catálogo disponível.'}
+              </p>
+              <small>
+                {catalogSearch.trim()
+                  ? 'Altere ou limpe o campo de busca para visualizar os cards disponíveis.'
+                  : 'Selecione um projeto ou use o campo de busca para localizar um card específico.'}
+              </small>
             </div>
           )}
 
@@ -889,6 +686,30 @@ function App() {
                     <h3>{cat.name}</h3>
                     <span className="flow-badge">ID: {cat.id}</span>
                   </div>
+
+                  {cat.showAmbienteSelector ? (
+                    <div className="form-group" style={{ margin: '8px 0 12px' }}>
+                      <div className="radio-group">
+                        {(cat.ambienteOptions || []).map((opt) => (
+                          <label className="radio-option" key={opt}>
+                            <input
+                              type="radio"
+                              name={`__card_ambiente_${cat.id}`}
+                              value={opt}
+                              checked={
+                                (cardAmbiente[cat.id] || cat.ambienteOptions?.[0] || '') === opt
+                              }
+                              onChange={() =>
+                                setCardAmbiente((prev) => ({ ...prev, [cat.id]: opt }))
+                              }
+                              disabled={loading}
+                            />
+                            <span>{opt}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
 
                   <p className="card-description">
                     <strong>Projeto:</strong> {cat.projectName || selectedProject || projectId}
@@ -907,7 +728,9 @@ function App() {
                     }}
                     disabled={loading}
                   >
-                    Entrar / New Request
+                    {/* Entrar / New Request */}
+                    
+                    Gerar Massa 🥐
                   </button>
                 </div>
               ))}
@@ -1007,6 +830,51 @@ function App() {
                     Salvar / Simular Request
                   </button>
                 </>
+              ) : activeCatalog.id === 'cta-004' ? (
+                <>
+                  <p className="card-description">
+                    Card paralelo de teste. Ao clicar em "Executar fluxo de teste", o portal
+                    dispara a mesma sequência encadeada já validada no card "Agendar Débito
+                    Automático" (ID: cta-003) — Contas Correntes - PF → Habilitar Conta MA →
+                    Débito Automático - Pagamentos — porém usando valores fixos/pré-definidos
+                    no lugar do preenchimento manual do formulário.
+                  </p>
+
+                  <div className="form-container">
+                    <h4>Payload de teste (fixo)</h4>
+                    <pre
+                      style={{
+                        marginTop: 12,
+                        padding: 16,
+                        overflowX: "auto",
+                        background: "#f6f7f9",
+                        borderRadius: 8,
+                        fontSize: 12,
+                        lineHeight: 1.5,
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {JSON.stringify(
+                        buildFixedTestFormData(cardAmbiente[activeCatalog.id]),
+                        null,
+                        2
+                      )}
+                    </pre>
+                  </div>
+
+                  <button
+                    className="btn-primary"
+                    onClick={() =>
+                      handleContaCorrentePFSubmit(
+                        buildFixedTestFormData(cardAmbiente[activeCatalog.id])
+                      )
+                    }
+                    disabled={loading}
+                  >
+                    {loading ? 'Processando...' : 'Executar fluxo de teste'}
+                  </button>
+                </>
               ) : activeCatalog.id === 'cta-003' || isContaCorrentePFCatalog(activeCatalog.name) || activeCatalog.name === 'Abertura de Contas' ? (
                 <ContaCorrentePFForm
                   onSubmit={handleContaCorrentePFSubmit}
@@ -1097,10 +965,41 @@ function App() {
           </section>
         )}
 
+        {result?.maRequest?.requestPayload && (
+          <section className="results-card">
+            <div className="results-header">
+              <h2>📄 Payload enviado — Habilitar Conta MA</h2>
+            </div>
+            <div className="results-body">
+              <p>
+                Payload efetivamente enviado para o request de Habilitar Conta MA:
+              </p>
+              <details>
+                <summary>Exibir payload JSON</summary>
+                <pre
+                  style={{
+                    marginTop: 12,
+                    padding: 16,
+                    overflowX: "auto",
+                    background: "#f6f7f9",
+                    borderRadius: 8,
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                  }}
+                >
+                  {JSON.stringify(result.maRequest.requestPayload, null, 2)}
+                </pre>
+              </details>
+            </div>
+          </section>
+        )}
+
         {result?.artifact && (
           <section className="results-card">
             <div className="results-header">
-              <h2>✅ Artefato baixado</h2>
+              <h2>✅ ZIP baixado</h2>
             </div>
             <div className="results-body">
               <p><strong>Job solicitado (pai):</strong> {result.artifact.requestedJobId || result.request?.data?.jobId || result.request?.jobId}</p>

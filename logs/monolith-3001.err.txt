@@ -1,0 +1,4 @@
+[submit-and-download] error: Timeout aguardando o job 2399910 e seu filho concluírem. Último status pai: Running.
+[tdod/publish-configurations] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/variables] error: connect ETIMEDOUT 10.198.2.185:8443
+[tdod/resolve-dependents] error: connect ETIMEDOUT 10.198.2.185:8443

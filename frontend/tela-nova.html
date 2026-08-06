@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal TDM — New Request</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --red: #c9002b;
+      --red-strong: #b00025;
+      --red-soft: #fff7f8;
+      --navy: #0c1c4e;
+      --text: #14224c;
+      --muted: #606b89;
+      --border: #dce1ec;
+      --border-strong: #cbd2e2;
+      --green: #139833;
+      --green-soft: #effbf2;
+      --blue: #1877f2;
+      --blue-soft: #f4f9ff;
+      --background: #ffffff;
+      --shadow: 0 2px 10px rgba(22, 35, 74, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: "Inter", Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .topbar {
+      min-height: 61px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      color: #fff;
+      background: linear-gradient(100deg, #d00032, #c5002e 55%, #b8002a);
+      box-shadow: 0 2px 7px rgba(72, 0, 16, 0.12);
+    }
+
+    .topbar-left,
+    .topbar-right,
+    .brand,
+    .profile,
+    .inline,
+    .field-title,
+    .alert,
+    .radio-choice,
+    .switch-choice,
+    .button {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar-left {
+      height: 100%;
+      gap: 22px;
+    }
+
+    .brand {
+      gap: 8px;
+      padding-right: 22px;
+      border-right: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    .brand i {
+      width: 27px;
+      height: 27px;
+    }
+
+    .portal-label {
+      padding-right: 22px;
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .page-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .topbar-right {
+      gap: 20px;
+    }
+
+    .header-icon {
+      position: relative;
+      display: grid;
+      width: 27px;
+      height: 27px;
+      place-items: center;
+      color: #fff;
+    }
+
+    .header-icon i {
+      width: 24px;
+      height: 24px;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      display: grid;
+      width: 16px;
+      height: 16px;
+      place-items: center;
+      border: 1px solid #d10032;
+      border-radius: 50%;
+      background: #eb183d;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .profile {
+      gap: 10px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 50%;
+      background: #eceef2;
+      color: #687083;
+    }
+
+    .profile-info {
+      font-size: 11px;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .profile-info strong {
+      font-size: 12px;
+    }
+
+    .container {
+      width: 100%;
+      padding: 21px 23px 22px;
+    }
+
+    .error-alert {
+      display: grid;
+      grid-template-columns: 39px 1fr auto;
+      align-items: center;
+      min-height: 89px;
+      gap: 15px;
+      padding: 13px 23px;
+      border: 1px solid #ff9baa;
+      border-radius: 6px;
+      background: linear-gradient(100deg, #fff8f9, #fffdfd);
+      box-shadow: var(--shadow);
+    }
+
+    .error-symbol {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      clip-path: polygon(50% 0, 100% 89%, 0 89%);
+      background: #e4002b;
+      color: #fff;
+    }
+
+    .error-symbol i {
+      width: 18px;
+      height: 18px;
+      margin-top: 4px;
+    }
+
+    .error-content strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .error-content span {
+      display: block;
+      line-height: 1.55;
+      font-size: 12px;
+    }
+
+    .retry-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 151px;
+      justify-content: center;
+      padding: 8px 13px;
+      border: 1px solid #ff9bab;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .retry-button:hover {
+      background: #fff2f4;
+    }
+
+    .retry-button i {
+      width: 17px;
+      height: 17px;
+    }
+
+    .default-options {
+      display: flex;
+      gap: 32px;
+      padding: 16px 14px 14px;
+    }
+
+    .radio-choice {
+      gap: 8px;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .radio-choice input,
+    .switch-choice input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-mark {
+      display: inline-grid;
+      width: 18px;
+      height: 18px;
+      place-items: center;
+      border: 1.6px solid #74809d;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .radio-choice input:checked + .radio-mark::after,
+    .switch-choice input:checked + .radio-mark::after {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      content: "";
+    }
+
+    .radio-choice input:checked + .radio-mark,
+    .switch-choice input:checked + .radio-mark {
+      border-color: var(--green);
+    }
+
+    .info-message {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+      gap: 11px;
+      margin-bottom: 7px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fdfdfd;
+      color: #182956;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .info-message i {
+      flex: 0 0 auto;
+      width: 21px;
+      height: 21px;
+      color: var(--green);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .form-card {
+      min-height: 98px;
+      padding: 15px 20px 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .form-card.wide-two {
+      grid-column: span 2;
+    }
+
+    .field-title {
+      min-height: 21px;
+      gap: 14px;
+      margin-bottom: 10px;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field-title i {
+      width: 21px;
+      height: 21px;
+      stroke-width: 2;
+    }
+
+    .required {
+      color: #e60031;
+    }
+
+    .field-title.compact {
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 7px;
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .control,
+    .input-with-icon input {
+      width: 100%;
+      height: 39px;
+      padding: 0 39px 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      outline: none;
+      background: #fff;
+      color: #243159;
+      font-size: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .control:focus,
+    .input-with-icon input:focus {
+      border-color: #5873b6;
+      box-shadow: 0 0 0 3px rgba(61, 102, 190, 0.1);
+    }
+
+    select.control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%230c1c4e' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+    }
+
+    .control::placeholder {
+      color: #7c849d;
+      opacity: 1;
+    }
+
+    .input-with-icon {
+      position: relative;
+    }
+
+    .input-with-icon i {
+      position: absolute;
+      top: 50%;
+      left: 11px;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%);
+      color: #68738f;
+    }
+
+    .input-with-icon input {
+      padding-left: 36px;
+      padding-right: 12px;
+    }
+
+    .counter {
+      display: flex;
+      width: 187px;
+      height: 40px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+    }
+
+    .counter button {
+      width: 43px;
+      border: 0;
+      background: #f8f9fc;
+      color: var(--navy);
+      font-size: 21px;
+    }
+
+    .counter button:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .counter button:last-child {
+      border-left: 1px solid var(--border);
+    }
+
+    .counter output {
+      display: grid;
+      flex: 1;
+      place-items: center;
+      font-weight: 600;
+    }
+
+    .help-text {
+      margin: 8px 0 0;
+      color: #576183;
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .switch-card {
+      min-height: 135px;
+    }
+
+    .device-options {
+      display: flex;
+      gap: 18px;
+      padding-left: 35px;
+    }
+
+    .switch-choice {
+      flex: 1;
+      height: 40px;
+      gap: 13px;
+      padding: 0 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-choice:has(input:checked) {
+      border-color: #52ae67;
+      background: var(--green-soft);
+    }
+
+    .switch-choice .radio-mark {
+      width: 18px;
+      height: 18px;
+    }
+
+    .switch-choice i {
+      width: 19px;
+      height: 19px;
+    }
+
+    .device-help {
+      margin: 8px 0 0 35px;
+      color: #596485;
+      font-size: 10px;
+      line-height: 1.75;
+    }
+
+    .request-config {
+      margin-top: 7px;
+      padding: 13px 20px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .request-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .request-heading i {
+      width: 21px;
+      height: 21px;
+    }
+
+    .request-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.63fr 0.65fr 1.65fr;
+      gap: 26px;
+      align-items: end;
+    }
+
+    .mini-label {
+      display: block;
+      margin: 0 0 5px 8px;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .schedule-options {
+      display: flex;
+      align-items: center;
+      gap: 31px;
+      height: 39px;
+    }
+
+    .schedule-options .radio-choice {
+      font-size: 12px;
+    }
+
+    .important-info {
+      display: grid;
+      grid-template-columns: 28px 1fr 210px;
+      align-items: center;
+      gap: 13px;
+      min-height: 105px;
+      margin-top: 10px;
+      padding: 11px 20px;
+      border: 1px solid #aacdfd;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #f8fbff, #eff7ff);
+    }
+
+    .important-info > i {
+      align-self: start;
+      margin-top: 2px;
+      color: var(--blue);
+    }
+
+    .important-info h3 {
+      margin: 0 0 13px;
+      color: var(--blue);
+      font-size: 14px;
+    }
+
+    .important-info ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 40px;
+      margin: 0;
+      padding-left: 17px;
+      color: #172a5b;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .security-art {
+      display: grid;
+      place-items: center;
+      color: #8dbdff;
+      opacity: 0.85;
+    }
+
+    .security-art i {
+      width: 75px;
+      height: 75px;
+      stroke-width: 1.2;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 17px;
+    }
+
+    .footer-actions-right {
+      display: flex;
+      gap: 12px;
+    }
+
+    .button {
+      justify-content: center;
+      min-width: 145px;
+      height: 47px;
+      gap: 12px;
+      padding: 0 22px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .button i {
+      width: 19px;
+      height: 19px;
+    }
+
+    .button.request {
+      min-width: 241px;
+      border-color: var(--red);
+      background: linear-gradient(90deg, #df002e, #c8002d);
+      color: #fff;
+      box-shadow: 0 3px 6px rgba(198, 0, 43, 0.18);
+    }
+
+    .button:hover {
+      filter: brightness(0.97);
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      display: none;
+      padding: 14px 17px;
+      border-radius: 7px;
+      background: #152655;
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(12, 28, 78, 0.28);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .toast.visible {
+      display: block;
+    }
+
+    @media (max-width: 1050px) {
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .request-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .topbar {
+        padding: 0 15px;
+      }
+
+      .profile-info,
+      .portal-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .container {
+        padding: 14px;
+      }
+
+      .topbar-left {
+        gap: 12px;
+      }
+
+      .page-name {
+        display: none;
+      }
+
+      .topbar-right {
+        gap: 9px;
+      }
+
+      .form-grid,
+      .request-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-card.wide-two {
+        grid-column: span 1;
+      }
+
+      .error-alert,
+      .important-info {
+        grid-template-columns: 1fr;
+      }
+
+      .error-symbol,
+      .security-art {
+        display: none;
+      }
+
+      .retry-button {
+        width: 100%;
+      }
+
+      .device-options,
+      .important-info ul {
+        grid-template-columns: 1fr;
+        display: grid;
+        padding-left: 0;
+      }
+
+      .footer-actions {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .footer-actions-right {
+        flex-direction: column;
+      }
+
+      .button,
+      .button.request {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <i data-lucide="landmark"></i>
+        <span>bradesco</span>
+      </div>
+
+      <div class="portal-label">Portal TDM</div>
+      <div class="page-name">New Request - Contas Correntes - PF</div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="header-icon" title="Ajuda">
+        <i data-lucide="circle-help"></i>
+      </div>
+
+      <div class="header-icon" title="Notificações">
+        <i data-lucide="bell"></i>
+        <span class="notification-badge">3</span>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">
+          <i data-lucide="user-round"></i>
+        </div>
+        <div class="profile-info">
+          <strong>Olá, Moitas</strong><br />
+          m605128
+        </div>
+        <i data-lucide="chevron-down"></i>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="error-alert" aria-label="Erro ao carregar metadados">
+      <div class="error-symbol">
+        <i data-lucide="alert-triangle"></i>
+      </div>
+
+      <div class="error-content">
+        <strong>Erro ao carregar metadados do TDM</strong>
+        <span>Erro na API</span>
+        <span>02 - Conta Corrente PF</span>
+        <span>Predefined variables</span>
+      </div>
+
+      <button class="retry-button" type="button" id="retryButton">
+        <i data-lucide="refresh-cw"></i>
+        Tentar novamente
+      </button>
+    </section>
+
+    <section class="default-options" aria-label="Origem dos valores">
+      <label class="radio-choice">
+        <input type="radio" name="value-origin" value="default" checked />
+        <span class="radio-mark"></span>
+        Default Values
+      </label>
+
+      <label class="radio-choice">
+        <input type="radio" name="value-origin" value="last-used" />
+        <span class="radio-mark"></span>
+        Last Used Values
+      </label>
+    </section>
+    <div class="info-message">
+        <i data-lucide="circle-info"></i>
+        <span>
+          VERIFICAR AMBIENTE PARA GERAR CONTA: DEVERÁ SER O MESMO AMBIENTE SELECIONADO NO SELECT
+          CONFIGURATION. *** ATENÇÃO, O AMBIENTE DE TI SERÁ DESABILITADO PARA NOVAS CONTAS *** ! *
+        </span>
+      </div>
+     <section class="default-options" aria-label="Origem dos valores">
+      <label class="radio-choice">
+        <input type="radio" name="value-origin" value="default" checked />
+        <span class="radio-mark"></span>
+        PDB204P - TU
+      </label>
+
+      <label class="radio-choice">
+        <input type="radio" name="value-origin" value="last-used" />
+        <span class="radio-mark"></span>
+        PCM2AB - NOVO TI
+      </label>
+    </section>
+
+    <section aria-label="Avisos sobre ambiente">
+      <div class="info-message">
+        <i data-lucide="circle-info"></i>
+        <span>
+          SELECIONAR O AMBIENTE ONDE SERÁ CRIADA A CONTA CORRENTE. DEVERÁ SER O MESMO AMBIENTE
+          SELECIONADO NO SELECT CONFIGURATION.
+        </span>
+      </div>
+
+      <div class="info-message">
+        <i data-lucide="circle-info"></i>
+        <span>
+          VERIFICAR AMBIENTE PARA GERAR CONTA: DEVERÁ SER O MESMO AMBIENTE SELECIONADO NO SELECT
+          CONFIGURATION. *** ATENÇÃO, O AMBIENTE DE TI SERÁ DESABILITADO PARA NOVAS CONTAS *** ! *
+        </span>
+      </div>
+    </section>
+
+    <form id="requestForm">
+      <section class="form-grid">
+        <article class="form-card">
+          <label class="field-title" for="configuration">
+            <i data-lucide="settings"></i>
+            <span>Select Configuration <span class="required">*</span></span>
+          </label>
+          <select class="control" id="configuration" name="configuration" required>
+            <option selected>Gerar Contas - TU</option>
+            <option>Gerar Contas - UAT</option>
+            <option>Gerar Contas - HML</option>
+          </select>
+        </article>
+
+        <article class="form-card">
+          <label class="field-title" for="accountType">
+            <i data-lucide="credit-card"></i>
+            <span>Tipo de Conta Corrente PF <span class="required">*</span></span>
+          </label>
+          <select class="control" id="accountType" name="accountType" required>
+            <option selected>02 - Conta Corrente PF</option>
+            <option>01 - Conta Salário PF</option>
+            <option>03 - Conta Universitária PF</option>
+          </select>
+        </article>
+
+        <article class="form-card">
+          <label class="field-title" for="segment">
+            <i data-lucide="user-round"></i>
+            <span>Segmento da Conta <span class="required">*</span></span>
+          </label>
+          <select class="control" id="segment" name="segment" required>
+
+           
+         <option value="000">000-CLIENTE CLASSIC</option>
+<option value="001">001-VAREJO - SEGTO 1-PF</option>
+<option value="002">002-VAREJO EXCLUSIVE PF</option>
+<option value="003">003-SEGMENTO 3</option>
+<option value="004">004-SEGMENTO 4</option>
+<option value="005">005-SEGMENTO 5</option>
+<option value="006">006-SEGMENTO 6</option>
+<option value="007">007-VAREJO FISICA</option>
+<option value="008">008-SEGMENTO 8</option>
+<option value="009">009-VAREJO EMPRESA PF</option>
+<option value="013">013-SEGMENTO 13</option>
+<option value="014">014-014-CONTA APP MOBILE</option>
+<option value="017">017-PLAT EXCLUSIVE</option>
+<option value="019">019-PLAT CONTABIL PRIME</option>
+<option value="021">021-CONTA JOVEM</option>
+<option value="024">024-BRADESCO DIGITAL</option>
+<option value="030">030-SEGMENTO 30</option>
+<option value="031">031-BRADESCO DIGITAL 1</option>
+<option value="032">032-SEGMENTO 32</option>
+<option value="033">033-SEGMENTO 33</option>
+<option value="034">034-SEGMENTO 34</option>
+<option value="036">036-SEGMENTO 036</option>
+<option value="040">040-SEGMENTO 40</option>
+<option value="041">041-SEGMENTO 41</option>
+<option value="042">042-SEGMENTO 42</option>
+<option value="043">043-SEGMENTO 043</option>
+<option value="044">044-SEGMENTO 044</option>
+<option value="046">046-SEGENTO 046</option>
+<option value="047">047-SEGMENTO 047</option>
+<option value="051">051-CTA ESPECIAL</option>
+<option value="054">054-NEGOCIOS 1</option>
+<option value="055">055-NEGOCIOS 2</option>
+<option value="060">060-CTA ESPECIAL COM NIS</option>
+<option value="061">061-CTA ESPECIAL</option>
+<option value="065">065-CTA ESPECIAL COM NIS</option>
+<option value="076">076-EXCLUS.APP MOBILE PF</option>
+<option value="080">080-SEGMENTO 080</option>
+<option value="099">099-VAREJO PF</option>
+<option value="100">100-PRIME 100</option>
+<option value="101">101-PRIME 101</option>
+<option value="102">102-SEGMENTO 102</option>
+<option value="103">103-SEGMENTO 103</option>
+<option value="104">104-SEGMENTO 104</option>
+<option value="105">105-SEGMENTO 105</option>
+<option value="106">106-SEGMENTO 106</option>
+<option value="107">107-SEGMENTO 107</option>
+<option value="108">108-SEGMENTO 108</option>
+<option value="109">109-SEGMENTO 109</option>
+<option value="110">110-SEGMENTO 110</option>
+<option value="111">111-SEGMENTO 111</option>
+<option value="112">112-SEGMENTO 112</option>
+<option value="113">113-SEGMENTO 113</option>
+<option value="114">114-SEGMENTO 114</option>
+<option value="115">115-SEGMENTO 115</option>
+<option value="116">116-PLAT PRIME 1</option>
+<option value="117">117-PLAT PRIME</option>
+<option value="118">118-SEGMENTO 118</option>
+<option value="119">119-SEGMENTO 119</option>
+<option value="120">120-SEGMENTO 120</option>
+<option value="121">121-SEGMENTO 121</option>
+<option value="122">122-SEGMENTO 122</option>
+<option value="123">123-SEGMENTO 123</option>
+<option value="124">124-SEGMENTO 124</option>
+<option value="125">125-SEGMENTO 125</option>
+<option value="126">126-PLAT PRIME FRANQUIA</option>
+<option value="127">127-SEGMENTO 127</option>
+<option value="128">128-SEGMENTO 128</option>
+<option value="129">129-SEGMENTO 129</option>
+<option value="130">130-SEGMENTO 130</option>
+<option value="131">131-SEGMENTO 131</option>
+<option value="132">132-SEGMENTO 132</option>
+<option value="133">133-CONTA DIGITAL PRIME</option>
+<option value="134">134-SEGMENTO 134</option>
+<option value="135">135-SEGMENTO 135</option>
+<option value="136">136-SEGMENTO 136</option>
+<option value="137">137-SEGMENTO 137</option>
+<option value="138">138-SEGMENTO 138</option>
+<option value="139">139-PRIME - SEGTO 139-PF</option>
+<option value="140">140-SEGMENTO 140</option>
+<option value="141">141-PLAT PRIME INVEST</option>
+<option value="143">143-SEGMENTO 143</option>
+<option value="144">144-SEGMENTO 144</option>
+<option value="146">146-SEGMENTO 146</option>
+<option value="148">148-PRIME-SEGTO 148 - PF</option>
+<option value="149">149-PRIME PF</option>
+<option value="150">150-PRIVATE TESTE</option>
+<option value="151">151-PRIVATE/PRIME</option>
+<option value="152">152-SEGMENTO 152</option>
+<option value="153">153-SEGMENTO 153</option>
+<option value="154">154-SEGMENTO 154</option>
+<option value="155">155-SEGMENTO 155</option>
+<option value="156">156-SEGMENTO 156</option>
+<option value="157">157-SEGMENTO 157</option>
+<option value="158">158-SEGMENTO 158</option>
+<option value="159">159-SEGMENTO 159</option>
+<option value="160">160-SEGMENTO 160</option>
+<option value="165">165-SEGMENTO 166</option>
+<option value="166">166-SEGMENTO 166</option>
+<option value="167">167-SEGMENTO 167</option>
+<option value="200">200-PRIVATE</option>
+<option value="201">201-CORPORATE TESTE</option>
+<option value="202">202-CORPORATE SP3</option>
+<option value="203">203-CORPORATE SP4</option>
+<option value="204">204-CORPORATE 204</option>
+<option value="209">209-CORPORATE MG</option>
+<option value="220">220-CORPORATE</option>
+<option value="240">240-CORPORATE EURO DESK</option>
+<option value="249">249-CORP./LARGE CORP.</option>
+<option value="250">250-EMPRESAS</option>
+<option value="258">258-PRIME</option>
+<option value="280">280-HIGH MIDDLE I</option>
+<option value="285">285-HIGH MIDDLE II</option>
+<option value="290">290-E. E. CONE SUL</option>
+<option value="295">295-E. E. CONE NORTE</option>
+<option value="299">299-EMPRESAS</option>
+<option value="300">300-SEGMENTO 300</option>
+<option value="301">301-SEGMENTO 301</option>
+<option value="302">302-SEGMENTO 302 PF</option>
+<option value="304">304-SEGMENTO 304</option>
+<option value="305">305-SEGMENTO 305</option>
+<option value="307">307-SEGMENTO 307</option>
+<option value="308">308-SEGMENTO 308</option>
+<option value="310">310-SEGMENTO 310 PF</option>
+<option value="311">311-SEGMENTO 311</option>
+<option value="400">400-PRINCIPAL</option>
+<option value="401">401-PRINCIPAL P1</option>
+<option value="402">402-PRINCIPAL P2</option>
+<option value="403">403-PRINCIPAL P3</option>
+<option value="411">411-PRINCIPAL LIG P1</option>
+<option value="412">412-PRINCIPAL LIG P2</option>
+<option value="413">413-PRINCIPAL LIG P3</option>
+<option value="421">421-PJ BASE</option>
+<option value="422">422-PJ PLUS</option>
+<option value="423">423-PJ SUPERIOR</option>
+<option value="440">440-AFLUENTES PLUS</option>
+<option value="444">444-AFLUENTES HIGH</option>
+<option value="500">500-MASSIFICADO</option>
+<option value="524">524-MASSIFICADO 1</option>
+<option value="531">531-MASSIFICADO 2</option>
+<option value="600">600-SEGMENTO 600</option>
+<option value="998">998-NAO CORRENTISTAS</option>
+<option value="999">999-SEGMENTO 999</option>
+
+        
+      
+
+
+
+
+
+
+
+
+          </select>
+        </article>
+
+        <article class="form-card">
+          <label class="field-title" for="agency">
+            <i data-lucide="landmark"></i>
+            <span>Informar a Agência <span class="required">*</span></span>
+          </label>
+          <input
+            class="control"
+            id="agency"
+            name="agency"
+            inputmode="numeric"
+            maxlength="5"
+            placeholder="Digite somente os números da Agência"
+            required
+          />
+        </article>
+
+        <article class="form-card">
+          <label class="field-title compact" for="cpf">
+            <i data-lucide="contact-round"></i>
+            <span>
+              Digitar somente os números do CPF validado (com o dígito a precisa existir no PSCO
+              ou para o TDM selecionar os CPF <span class="required">*</span>
+            </span>
+          </label>
+          <input
+            class="control"
+            id="cpf"
+            name="cpf"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="Digite somente os números do CPF validado"
+            required
+          />
+        </article>
+
+        <article class="form-card">
+          <div class="field-title">
+            <i data-lucide="clock-3"></i>
+            <span>
+              Quantidade de contas a serem geradas<br />
+              (05 contas por geração) <span class="required">*</span>
+            </span>
+          </div>
+
+          <div class="counter" aria-label="Quantidade de contas">
+            <button type="button" id="decrement" aria-label="Diminuir quantidade">−</button>
+            <output id="quantityValue">1</output>
+            <button type="button" id="increment" aria-label="Aumentar quantidade">+</button>
+          </div>
+
+          <p class="help-text">Permite no máximo 05 Contas por execução</p>
+        </article>
+
+        <article class="form-card">
+          <label class="field-title" for="project">
+            <i data-lucide="folder"></i>
+            <span>Selecione o Projeto a qual você atende no momento <span class="required">*</span></span>
+          </label>
+          <select class="control" id="project" name="project" required>
+            <option selected>CTPMG-ORGANIZAÇÃO/TUPM</option>
+            <option>CTPMG-CADASTRO/TUPM</option>
+            <option>CTPMG-SEGURANÇA/TUPM</option>
+          </select>
+        </article>
+
+        <article class="form-card wide-two switch-card">
+          <div class="field-title compact">
+            <i data-lucide="shield-check"></i>
+            <span>
+              Deseja gerar a conta com dispositivo de segurança (SEM DISPOSITIVO gera a conta sem
+              nenhum dispositivo de segurança). <span class="required">*</span>
+            </span>
+          </div>
+
+          <div class="device-options">
+            <label class="switch-choice">
+              <input type="radio" name="securityDevice" value="none" checked />
+              <span class="radio-mark"></span>
+              <i data-lucide="lock-keyhole"></i>
+              SEM DISPOSITIVO
+            </label>
+
+            <label class="switch-choice">
+              <input type="radio" name="securityDevice" value="tancode" />
+              <span class="radio-mark"></span>
+              <i data-lucide="wallet-cards"></i>
+              TANCODE
+            </label>
+          </div>
+
+          <div class="device-help">
+            Sem dispositivo - Gera a conta sem nenhum dispositivo de segurança.<br />
+            Tancode - Gera a conta com o Tancode. O tancode associado é agrupado no dia seguinte no
+            ambiente de TU.
+          </div>
+        </article>
+      </section>
+
+      <section class="request-config" aria-label="Configuração da solicitação">
+        <div class="request-heading">
+          <i data-lucide="mail"></i>
+          <span>Configure request</span>
+        </div>
+
+        <div class="request-grid">
+          <div>
+            <label class="mini-label" for="email">Email</label>
+            <div class="input-with-icon">
+              <i data-lucide="mail"></i>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                value="carlos.andersonatd@meuad.mista.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <span class="mini-label">Schedule</span>
+            <div class="schedule-options">
+              <label class="radio-choice">
+                <input type="radio" name="schedule" value="now" checked />
+                <span class="radio-mark"></span>
+                Now
+              </label>
+
+              <label class="radio-choice">
+                <input type="radio" name="schedule" value="schedule" />
+                <span class="radio-mark"></span>
+                <i data-lucide="calendar-days"></i>
+                Schedule
+              </label>
+            </div>
+          </div>
+
+          <div></div>
+
+          <div>
+            <label class="mini-label" for="executionDate">
+              Data de execução <span style="font-weight: 400;">(quando Schedule)</span>
+              <span class="required">*</span>
+            </label>
+            <div class="input-with-icon">
+              <i data-lucide="calendar-days"></i>
+              <input
+                id="executionDate"
+                name="executionDate"
+                type="datetime-local"
+                value="2026-07-20T09:31"
+                disabled
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="important-info" aria-label="Informações importantes">
+        <i data-lucide="circle-info"></i>
+
+        <div>
+          <h3>Informações importantes</h3>
+          <ul>
+            <li>Os dados gerados são mascarados e não contêm informações reais de clientes.</li>
+            <li>O prazo de disponibilidade pode variar conforme o volume solicitado.</li>
+            <li>Utilize os dados exclusivamente para testes e homologações.</li>
+            <li>A geração de dados está sujeita às políticas de segurança do TDM.</li>
+          </ul>
+        </div>
+
+        <div class="security-art" aria-hidden="true">
+          <i data-lucide="shield-check"></i>
+        </div>
+      </section>
+
+      <footer class="footer-actions">
+        <button class="button" type="reset">
+          <i data-lucide="x"></i>
+          Cancelar
+        </button>
+
+        <div class="footer-actions-right">
+          <button class="button" type="button" id="backButton">
+            <i data-lucide="arrow-left"></i>
+            Back
+          </button>
+
+          <button class="button request" type="submit">
+            <i data-lucide="send"></i>
+            Request
+          </button>
+        </div>
+      </footer>
+    </form>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    lucide.createIcons();
+
+    const quantityValue = document.getElementById("quantityValue");
+    const increment = document.getElementById("increment");
+    const decrement = document.getElementById("decrement");
+    const form = document.getElementById("requestForm");
+    const toast = document.getElementById("toast");
+    const retryButton = document.getElementById("retryButton");
+    const backButton = document.getElementById("backButton");
+    const executionDate = document.getElementById("executionDate");
+    const scheduleRadios = document.querySelectorAll('input[name="schedule"]');
+
+    let quantity = 1;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("visible");
+
+      window.clearTimeout(showToast.timeout);
+      showToast.timeout = window.setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 3500);
+    }
+
+    function updateQuantity(newQuantity) {
+      quantity = Math.min(5, Math.max(1, newQuantity));
+      quantityValue.textContent = quantity;
+      decrement.disabled = quantity === 1;
+      increment.disabled = quantity === 5;
+    }
+
+    increment.addEventListener("click", () => updateQuantity(quantity + 1));
+    decrement.addEventListener("click", () => updateQuantity(quantity - 1));
+
+    scheduleRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const scheduled = document.querySelector('input[name="schedule"]:checked').value === "schedule";
+        executionDate.disabled = !scheduled;
+        executionDate.required = scheduled;
+      });
+    });
+
+    retryButton.addEventListener("click", () => {
+      const icon = retryButton.querySelector("svg");
+      icon.style.animation = "spin 0.8s linear";
+      showToast("Nova tentativa de carregamento dos metadados iniciada.");
+
+      setTimeout(() => {
+        icon.style.animation = "";
+      }, 800);
+    });
+
+    backButton.addEventListener("click", () => {
+      showToast("Retornando para a etapa anterior.");
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!form.reportValidity()) return;
+
+      const requestData = {
+        configuration: document.getElementById("configuration").value,
+        accountType: document.getElementById("accountType").value,
+        segment: document.getElementById("segment").value,
+        agency: document.getElementById("agency").value,
+        cpf: document.getElementById("cpf").value,
+        quantity,
+        project: document.getElementById("project").value,
+        securityDevice: document.querySelector('input[name="securityDevice"]:checked').value,
+        email: document.getElementById("email").value,
+        schedule: document.querySelector('input[name="schedule"]:checked').value,
+        executionDate: executionDate.value
+      };
+
+      console.log("Payload da solicitação:", requestData);
+      showToast("Solicitação criada com sucesso.");
+    });
+
+    document.getElementById("agency").addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "");
+    });
+
+    document.getElementById("cpf").addEventListener("input", (event) => {
+      event.target.value = event.target.value.replace(/\D/g, "");
+    });
+
+    updateQuantity(1);
+  </script>
+</body>
+</html>

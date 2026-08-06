@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./ContaCorrentePFForm.css";
+import { fetchPublishConfigurations } from "./services/gatewayApi";
 import { CCPF } from "./tdod/ccpfConstants";
 import {
   getCcpfDropdownOptions,
@@ -31,7 +32,7 @@ function mergeResolvedState(current, resolved) {
   return next;
 }
 
-export default function ContaCorrentePFForm({ onSubmit, loading }) {
+export default function ContaCorrentePFForm({ onSubmit, loading, initialPredefinedMode, initialAmbiente }) {
   const [tdodMeta, setTdodMeta] = useState(null);
   const [varState, setVarState] = useState([]);
   const [lovs, setLovs] = useState({});
@@ -46,13 +47,34 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
   // Predefined variables (como no Portal TDM)
   // - Default Values: usa defaults vindos do TDOD (variableDefaultValue)
   // - Last Used Values: carrega os últimos valores preenchidos pelo usuário (localStorage)
-  const [predefinedMode, setPredefinedMode] = useState("default"); // default | last
+  const [predefinedMode, setPredefinedMode] = useState(
+    initialPredefinedMode === "last" ? "last" : "default"
+  ); // default | last
   const LAST_USED_KEY = "ccpf:lastUsedValues:v1";
 
   // Campos estáticos/locais (não TDOD) para compor o payload do request
   const [tipoContaPf, setTipoContaPf] = useState("02 - Conta Corrente PF");
+  const [tipoContaPfOptions, setTipoContaPfOptions] = useState([
+    "01 - Click Conta (Menor 16 anos)",
+    "02 - Conta Corrente PF",
+    "03 - Conta Corrente Pura",
+    "04 - Conta Corrente Outras Instituições Razão 07-53",
+    "05 - Conta Corrente Solidária e Conjunta New",
+    "06 - Conta Depósito Judicial - PF",
+    "07 - Conta Domiciliada no Exterior - DAC PF",
+    "08 - Conta Domiciliado no Exterior - PF",
+    "09 - Conta INSS",
+    "10 - Conta Mercado Segurador",
+    "11 - Conta NEXT",
+    "12 - Conta Poupança PF",
+    "13 - Conta Poupança Solidária e Conjunta",
+    "14 - Conta Salário",
+    "15 - Conta SMART",
+    "16 - Conta Universitária",
+  ]);
   const [ccpfConfigurationId, setCcpfConfigurationId] = useState("2982"); // Select configuration (TDM Generator configId)
   const [requestEmail, setRequestEmail] = useState("carlos.andremoitas@emeal.nttdata.com");
+  const [selectConfigurations, setSelectConfigurations] = useState([]);
   const [scheduleMode, setScheduleMode] = useState("now"); // now | schedule
   const [scheduledDateTime, setScheduledDateTime] = useState(() => {
     const d = new Date();
@@ -82,24 +104,6 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
         label: "Informe que tipo de Conta Corrente PF deseja abrir",
         kind: "STATIC_DDLB",
         required: true,
-        options: [
-          "01 - Click Conta (Menor 16 anos)",
-          "02 - Conta Corrente PF",
-          "03 - Conta Corrente Pura",
-          "04 - Conta Corrente Outras Instituições Razão 07-53",
-          "05 - Conta Corrente Solidária e Conjunta New",
-          "06 - Conta Depósito Judicial - PF",
-          "07 - Conta Domiciliada no Exterior - DAC PF",
-          "08 - Conta Domiciliado no Exterior - PF",
-          "09 - Conta INSS",
-          "10 - Conta Mercado Segurador",
-          "11 - Conta NEXT",
-          "12 - Conta Poupança PF",
-          "13 - Conta Poupança Solidária e Conjunta",
-          "14 - Conta Salário",
-          "15 - Conta SMART",
-          "16 - Conta Universitária",
-        ],
       },
       { key: CCPF.names.segmento, label: "Selecione o Segmento da Conta" },
       { key: CCPF.names.agencia, label: "Informar a Agência." },
@@ -127,10 +131,56 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
   const sanitizeStateForTdm = (state) =>
     state.map(({ __displayType, __helpMessage, __isOptional, __defined, ...rest }) => rest);
 
+  const syncTipoContaPfOptions = (options) => {
+    if (!Array.isArray(options) || !options.length) return;
+
+    const normalizedOptions = options
+      .map((opt) => String(opt || "").trim())
+      .filter(Boolean);
+
+    if (!normalizedOptions.length) return;
+
+    setTipoContaPfOptions(normalizedOptions);
+    setTipoContaPf((current) =>
+      normalizedOptions.includes(current) ? current : (normalizedOptions[0] || "")
+    );
+  };
+
+  const loadSelectConfigurations = async () => {
+    try {
+      const configs = await fetchPublishConfigurations({
+        projectId: CCPF.projectId,
+        versionId: CCPF.versionId,
+        levelId: CCPF.levelId,
+      });
+
+      const activeConfigs = (Array.isArray(configs) ? configs : [])
+        .filter((config) => String(config?.configActive || "").toUpperCase() === "Y")
+        .map((config) => ({
+          id: String(config.configId),
+          name: String(config.configName || config.configDescription || config.configId).trim(),
+        }))
+        .filter((config) => config.id && config.name);
+
+      const nextConfigurationId = activeConfigs.some((config) => config.id === ccpfConfigurationId)
+        ? ccpfConfigurationId
+        : (activeConfigs[0]?.id || "");
+
+      setSelectConfigurations(activeConfigs);
+      setCcpfConfigurationId(nextConfigurationId);
+    } catch (e) {
+      console.warn("Falha ao carregar publish configurations do TDM.", e);
+      setSelectConfigurations([]);
+      setCcpfConfigurationId("");
+    }
+  };
+
   const loadInitial = async () => {
     setError(null);
     setBusy(true);
     try {
+      await loadSelectConfigurations();
+
       const meta = await getCcpfVariables();
       setTdodMeta(meta);
       setTdmConnectionDetails({
@@ -155,6 +205,17 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
         __isOptional: v.isOptional,
         __defined: v.defined,
       }));
+
+      // Se um ambiente foi escolhido diretamente no card (antes de entrar no
+      // formulário), sobrescreve o valor inicial da variável de ambiente
+      // (mesma variável usada no envio do request de Contas Correntes - PF).
+      if (initialAmbiente) {
+        initialState = initialState.map((v) =>
+          v.name === CCPF.names.ambiente
+            ? { ...v, value: initialAmbiente, preResolveValue: initialAmbiente }
+            : v
+        );
+      }
 
       // Se usuário escolheu "Last Used Values", sobrescreve com valores salvos localmente.
       if (predefinedMode === "last") {
@@ -233,6 +294,13 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
           });
 
           setDropdownOptions(dd);
+          syncTipoContaPfOptions(
+            dd?.__ccpf_tipo_conta_pf ||
+              dd?.tipoContaPf ||
+              dd?.tipoContaCorrentePf ||
+              dd?.P_TIPO_CONTA_PF ||
+              dd?.p_tipo_conta_pf
+          );
 
           // Mescla com o lovs atual, preferindo a lista completa quando existir.
           const mergedLovs = { ...updatedLovs };
@@ -306,6 +374,13 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
           });
 
           setDropdownOptions(dd);
+          syncTipoContaPfOptions(
+            dd?.__ccpf_tipo_conta_pf ||
+              dd?.tipoContaPf ||
+              dd?.tipoContaCorrentePf ||
+              dd?.P_TIPO_CONTA_PF ||
+              dd?.p_tipo_conta_pf
+          );
 
           const mergedLovs = { ...updatedLovs };
           const mapKeys = [
@@ -416,7 +491,7 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
 
   const renderField = (fieldKey, label, fieldDef = null) => {
     if (fieldKey === "__ccpf_tipo_conta_pf") {
-      const options = fieldDef?.options || [];
+      const options = tipoContaPfOptions;
       return (
         <div className="form-group" key={fieldKey}>
           <label>
@@ -440,13 +515,6 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
     }
 
     if (fieldKey === "__ccpf_select_configuration") {
-      const options = [
-        { id: "2985", name: "Gerar Contas - NOVO TI" },
-        { id: "2459", name: "Gerar Contas - NOVO TI (tabelas TRAG)" },
-        { id: "2982", name: "Gerar Contas - TU" },
-        { id: "2458", name: "Gerar Contas - TU (tabelas TRAG)" },
-      ];
-
       return (
         <div className="form-group" key={fieldKey}>
           <label>
@@ -459,7 +527,7 @@ export default function ContaCorrentePFForm({ onSubmit, loading }) {
             onChange={(e) => setCcpfConfigurationId(e.target.value)}
             disabled={isBusy}
           >
-            {options.map((o) => (
+            {selectConfigurations.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
               </option>

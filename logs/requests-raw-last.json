@@ -1,6 +1,6 @@
 {
   "jobPubParams": {
-    "scheduledDateTimeInMillisec": "2026-07-28T09:59:43.766Z",
+    "scheduledDateTimeInMillisec": "2026-07-31T11:40:34.193Z",
     "almjobs": [],
     "rallyJobs": [],
     "jobParams": [],
@@ -11,19 +11,49 @@
         "dataTargetProfile": "DB204P",
         "description": "",
         "jobTitle": "Group Job",
-        "levelID": 4588,
+        "levelID": 3101,
         "publishVariables": [
           {
-            "name": "P_AGENCIA_MA",
+            "name": "p_combo_ctpo_crtl_db_uf",
             "preResolveError": "",
             "preResolveValue": "",
-            "value": "448"
+            "value": "01-SP                                      "
           },
           {
-            "name": "P_CONTA_MA",
+            "name": "p_combo_ctpo_crtl_db",
             "preResolveError": "",
             "preResolveValue": "",
-            "value": "307646"
+            "value": "001-Energia Elétrica                   "
+          },
+          {
+            "name": "p_combo_empresa",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "2269651-0000000906-CETRIL/SP                                - 01237               "
+          },
+          {
+            "name": "p_agencia",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "3995"
+          },
+          {
+            "name": "p_conta",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "532668"
+          },
+          {
+            "name": "p_combo_contratante",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "999-NOVO CONTRATO"
+          },
+          {
+            "name": "p_qntd",
+            "preResolveError": "",
+            "preResolveValue": "",
+            "value": "1"
           },
           {
             "name": "p_projeto_jira",
@@ -33,34 +63,34 @@
           }
         ],
         "seq": 1,
-        "vtfnodeDesc": "Habilitar Conta MA TU",
-        "vtfnodeID": "420",
-        "vtfnodeName": "Habilitar Conta MA TU",
+        "vtfnodeDesc": "Débito Automático Corrente Mobile e TF",
+        "vtfnodeID": "53470",
+        "vtfnodeName": "Débito Automático Corrente Mobile e TF",
         "iterations": 1,
         "csvDelimiter": null,
         "csvQuotationMarks": null,
-        "configurationId": 3019
+        "configurationId": 845
       }
     ],
     "testMatches": [],
     "exportJobs": [],
-    "scheduledDt": "2026-07-28T09:59:43.766Z",
+    "scheduledDt": "2026-07-31T11:40:34.193Z",
     "selfServiceEmailMandate": false,
     "email": "carlos.andremoitas@emeal.nttdata.com",
     "globalThreadName": "ANY",
-    "scheduledDateTimeInMillis": 1785232783766,
-    "currentDay": 28,
+    "scheduledDateTimeInMillis": 1785498034193,
+    "currentDay": 31,
     "currentMonth": 7,
     "currentYear": 2026,
     "globalSourceConnection": "DB204P",
     "globalTargetConnection": "DB204P",
     "jobSubmissionOrder": "0",
-    "jobTitle": "Habilitar Conta MA Data Request",
+    "jobTitle": "Débito Automático Data Request",
     "username": "m605128"
   },
   "dataDesign": {
-    "projectID": 3862,
-    "versionID": 3863
+    "projectID": 2346,
+    "versionID": 2351
   },
   "advancedToggleFlag": true
 }

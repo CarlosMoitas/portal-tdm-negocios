@@ -105,9 +105,12 @@
   border: 1px solid #7a7a7a;
   border-radius: 4px;
   font-family: inherit;
-  appearance: none;
-  -webkit-appearance: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.form-select {
+  appearance: auto;
+  -webkit-appearance: menulist;
 }
 
 .form-input:focus,

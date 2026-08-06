@@ -42,6 +42,7 @@ const PROJECT_ROOT_DIR = path.resolve(GATEWAY_DIR, "..", "..");
 const ROOT_LOGS_DIR = path.join(PROJECT_ROOT_DIR, "logs");
 const ROOT_JOB_DIR = path.join(PROJECT_ROOT_DIR, "job");
 const ROOT_MA_LOGS_DIR = path.join(ROOT_LOGS_DIR, "habilitar-conta-ma");
+const ROOT_DEBITO_AUTOMATICO_LOGS_DIR = path.join(ROOT_LOGS_DIR, "debito-automatico");
 const execFileAsync = promisify(execFile);
 
 let cachedBearerToken = null;
@@ -398,14 +399,33 @@ async function waitForJobAndResolveChild(jobId, { maxAttempts = 24, delayMs = 50
     }
 
     if (["failed", "cancelled", "canceled"].includes(normalizeJobStatus(parentJobData?.status))) {
-      throw new Error(`O job pai ${jobId} terminou com status ${parentJobData?.status}.`);
+      const failedChild = getChildJobs(parentJobData).find((child) =>
+        ["failed", "cancelled", "canceled"].includes(normalizeJobStatus(child?.status))
+      );
+      const failureReason =
+        failedChild?.statusMessage ||
+        failedChild?.runningStatus ||
+        parentJobData?.statusMessage ||
+        parentJobData?.runningStatus ||
+        "";
+
+      throw new Error(
+        `O job pai ${jobId} terminou com status ${parentJobData?.status}.${failureReason ? ` Motivo: ${failureReason}` : ""}`
+      );
     }
 
     if (
       resolvedChildJob &&
       ["failed", "cancelled", "canceled"].includes(normalizeJobStatus(resolvedChildJob?.status))
     ) {
-      throw new Error(`O job filho ${resolvedChildJob?.jobId} terminou com status ${resolvedChildJob?.status}.`);
+      const failureReason =
+        resolvedChildJob?.statusMessage ||
+        resolvedChildJob?.runningStatus ||
+        "";
+
+      throw new Error(
+        `O job filho ${resolvedChildJob?.jobId} terminou com status ${resolvedChildJob?.status}.${failureReason ? ` Motivo: ${failureReason}` : ""}`
+      );
     }
 
     if (attempt < maxAttempts) {
@@ -514,12 +534,13 @@ app.get("/api/debug/publish-configs", async (req, res) => {
       });
     }
 
-    const token = await tdmLogin();
-
     const url = `${TDM_BASE_URL}/TDMGeneratorService/api/ca/v1/generators/${levelID}/publishConfigurations?projectId=${projectId}&versionId=${versionId}`;
     console.log("[debug/publish-configs] GET", url);
 
-    const response = await tdmGetJson(url, token);
+    const response = await tdmRequest({
+      method: "GET",
+      url,
+    });
 
     if (response.status < 200 || response.status >= 300) {
       console.error("[debug/publish-configs] status:", response.status);
@@ -544,6 +565,70 @@ app.get("/api/debug/publish-configs", async (req, res) => {
   }
 });
 
+app.get("/api/tdod/projects/:projectId/versions/:versionId/levels/:levelId/publishConfigurations", async (req, res) => {
+  try {
+    const { projectId, versionId, levelId } = req.params;
+    const url = `${TDM_BASE_URL}/TDMGeneratorService/api/ca/v1/generators/${levelId}/publishConfigurations?projectId=${projectId}&versionId=${versionId}`;
+    console.log("[tdod/publish-configurations] GET", url);
+
+    const response = await tdmRequest({
+      method: "GET",
+      url,
+    });
+
+    if (response.status < 200 || response.status >= 300) {
+      return res.status(502).json({
+        message: "TDM retornou erro ao buscar publish configurations",
+        status: response.status,
+        data: response.data,
+      });
+    }
+
+    return res.json(response.data);
+  } catch (error) {
+    console.error(
+      "[tdod/publish-configurations] error:",
+      error?.response?.data || error.message
+    );
+    return res.status(500).json({
+      message: "Erro ao buscar publish configurations",
+      details: error?.response?.data || error.message,
+    });
+  }
+});
+
+app.get("/api/tdod/projects/:projectId/versions/:versionId/levels/:levelId/publishConfigurations/:configurationId/params", async (req, res) => {
+  try {
+    const { projectId, versionId, levelId, configurationId } = req.params;
+    const url = `${TDM_BASE_URL}/TDMGeneratorService/api/ca/v1/generators/${levelId}/publishConfigurations/${configurationId}/params?projectId=${projectId}&versionId=${versionId}`;
+    console.log("[tdod/publish-configuration-params] GET", url);
+
+    const response = await tdmRequest({
+      method: "GET",
+      url,
+    });
+
+    if (response.status < 200 || response.status >= 300) {
+      return res.status(502).json({
+        message: "TDM retornou erro ao buscar parâmetros da publish configuration",
+        status: response.status,
+        data: response.data,
+      });
+    }
+
+    return res.json(response.data);
+  } catch (error) {
+    console.error(
+      "[tdod/publish-configuration-params] error:",
+      error?.response?.data || error.message
+    );
+    return res.status(500).json({
+      message: "Erro ao buscar parâmetros da publish configuration",
+      details: error?.response?.data || error.message,
+    });
+  }
+});
+
 
 /**
  * ===============================
@@ -563,18 +648,16 @@ app.get(
   async (req, res) => {
     try {
       const { projectId, versionId, levelId } = req.params;
-      const token = await tdmLogin();
 
       const url = `${TDM_BASE_URL}/TestDataManager/api/ca/v1/tdod/projects/${projectId}/versions/${versionId}/levels/${levelId}/variables`;
       console.log("[tdod/variables] GET", url);
 
-      const response = await axios.get(url, {
-        httpsAgent,
+      const response = await tdmRequest({
+        method: "GET",
+        url,
         headers: {
           Accept: "application/json",
-          Authorization: `Bearer ${token}`,
         },
-        validateStatus: () => true,
       });
 
       return res.status(response.status).json(response.data);
@@ -599,8 +682,6 @@ app.post(
         return res.status(400).json({ message: "Query param 'changedVariable' é obrigatório." });
       }
 
-      const token = await tdmLogin();
-
       const qs = new URLSearchParams();
       qs.set("changedVariable", String(changedVariable));
       if (changedVariableValue !== undefined && changedVariableValue !== null) {
@@ -610,14 +691,14 @@ app.post(
       const url = `${TDM_BASE_URL}/TestDataManager/api/ca/v1/tdod/projects/${projectId}/versions/${versionId}/levels/${levelId}/variableResolveDependents?${qs.toString()}`;
       console.log("[tdod/resolve-dependents] POST", url);
 
-      const response = await axios.post(url, req.body, {
-        httpsAgent,
+      const response = await tdmRequest({
+        method: "POST",
+        url,
+        data: req.body,
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          Authorization: `Bearer ${token}`,
         },
-        validateStatus: () => true,
       });
 
       return res.status(response.status).json(response.data);
@@ -639,19 +720,18 @@ app.post(
   async (req, res) => {
     try {
       const { projectId, versionId, levelId } = req.params;
-      const token = await tdmLogin();
 
       const url = `${TDM_BASE_URL}/TestDataManager/api/ca/v1/tdod/projects/${projectId}/versions/${versionId}/levels/${levelId}/variablesMultipleVerification`;
       console.log("[tdod/variables-multi-verification] POST", url);
 
-      const response = await axios.post(url, req.body, {
-        httpsAgent,
+      const response = await tdmRequest({
+        method: "POST",
+        url,
+        data: req.body,
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          Authorization: `Bearer ${token}`,
         },
-        validateStatus: () => true,
       });
 
       return res.status(response.status).json(response.data);
@@ -924,6 +1004,155 @@ app.post("/api/debug/requests-raw", async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Erro ao executar /requests RAW no TDM",
+      details: error?.response?.data || error.message,
+    });
+  }
+});
+
+// ===============================
+// DÉBITO AUTOMÁTICO
+// ===============================
+// Fluxo independente: reaproveita a mesma mecânica de Habilitar MA
+// (submeter, aguardar job pai/filho e baixar ZIP), mas mantém logs próprios.
+app.post("/api/debito-automatico/submit-and-download", async (req, res) => {
+  try {
+    let payload = req.body;
+
+    if (typeof payload === "string") {
+      const trimmed = payload.trim();
+      payload = trimmed ? JSON.parse(trimmed) : {};
+    }
+
+    const publishJob = payload?.jobPubParams?.publishJobs?.[0];
+    if (
+      !payload ||
+      typeof payload !== "object" ||
+      !publishJob ||
+      Number(publishJob.levelID) !== 3101 ||
+      String(publishJob.vtfnodeID) !== "53470" ||
+      ![845, 2369].includes(Number(publishJob.configurationId)) ||
+      Number(payload?.dataDesign?.projectID) !== 2346 ||
+      Number(payload?.dataDesign?.versionID) !== 2351
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Payload inválido para a rotina Débito Automático.",
+      });
+    }
+
+    const defaultConnection = payload?.jobPubParams?.globalSourceConnection || "DB204P";
+    if (!publishJob.dataSourceProfile) publishJob.dataSourceProfile = defaultConnection;
+    if (!publishJob.dataTargetProfile) publishJob.dataTargetProfile = defaultConnection;
+    if (!payload.jobPubParams.globalTargetConnection) {
+      payload.jobPubParams.globalTargetConnection = defaultConnection;
+    }
+
+    ensureDir(ROOT_DEBITO_AUTOMATICO_LOGS_DIR);
+    fs.writeFileSync(
+      path.join(ROOT_DEBITO_AUTOMATICO_LOGS_DIR, "requests-last.json"),
+      JSON.stringify(payload, null, 2),
+      "utf8"
+    );
+
+    const submitResponse = await tdmRequest({
+      method: "POST",
+      url: `${TDM_BASE_URL}/TDMDataFlowService/api/ca/v1/requests`,
+      data: payload,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Origin: TDM_PORTAL_ORIGIN,
+        Referer: TDM_PORTAL_REFERER,
+        "X-Requested-With": req.get("x-requested-with") || "portal-tdm",
+        "User-Agent": req.get("user-agent") || "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+      },
+    });
+
+    const responseSnapshot = {
+      status: submitResponse.status,
+      headers: submitResponse.headers,
+      data: submitResponse.data,
+    };
+    fs.writeFileSync(
+      path.join(ROOT_DEBITO_AUTOMATICO_LOGS_DIR, "requests-last.response.json"),
+      JSON.stringify(responseSnapshot, null, 2),
+      "utf8"
+    );
+
+    if (submitResponse.status < 200 || submitResponse.status >= 300) {
+      return res.status(502).json({
+        success: false,
+        message: "TDM retornou erro ao executar Débito Automático.",
+        status: submitResponse.status,
+        data: submitResponse.data,
+      });
+    }
+
+    const parentJobId =
+      submitResponse?.data?.jobId ||
+      submitResponse?.data?.id ||
+      submitResponse?.data?.data?.jobId ||
+      submitResponse?.data?.data?.id;
+
+    if (!parentJobId) {
+      return res.status(502).json({
+        success: false,
+        message: "TDM não retornou jobId após a submissão de Débito Automático.",
+        data: submitResponse.data,
+      });
+    }
+
+    const { parentJobData, childJob, attempts } = await waitForJobAndResolveChild(parentJobId);
+    const effectiveJobId = childJob?.jobId ? Number(childJob.jobId) : Number(parentJobId);
+    const { requestZipPath, sizeBytes } = await downloadArtifactToRequestJobZip(
+      Number(parentJobId),
+      effectiveJobId
+    );
+
+    const historyBaseName = `request-job-${parentJobId}`;
+    fs.writeFileSync(
+      path.join(ROOT_DEBITO_AUTOMATICO_LOGS_DIR, `${historyBaseName}.json`),
+      JSON.stringify(payload, null, 2),
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(ROOT_DEBITO_AUTOMATICO_LOGS_DIR, `${historyBaseName}.response.json`),
+      JSON.stringify(responseSnapshot, null, 2),
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(ROOT_DEBITO_AUTOMATICO_LOGS_DIR, `job-${parentJobId}.status.json`),
+      JSON.stringify(parentJobData, null, 2),
+      "utf8"
+    );
+
+    return res.json({
+      success: true,
+      submitted: true,
+      routine: "debito-automatico",
+      requestedJobId: Number(parentJobId),
+      childJobId: childJob?.jobId ? Number(childJob.jobId) : null,
+      effectiveJobId,
+      parentStatus: parentJobData?.status || null,
+      childStatus: childJob?.status || null,
+      childType: childJob?.type || null,
+      artifactLocation: childJob?.artifactLocation || null,
+      savedZipFile: `job/job-${parentJobId}.zip`,
+      effectiveSavedZipFile: `job/job-${effectiveJobId}.zip`,
+      sizeBytes,
+      attempts,
+      tdmResponse: submitResponse.data,
+      logs: {
+        payload: "logs/debito-automatico/requests-last.json",
+        response: "logs/debito-automatico/requests-last.response.json",
+        status: `logs/debito-automatico/job-${parentJobId}.status.json`,
+      },
+    });
+  } catch (error) {
+    console.error("[debito-automatico] error:", error?.response?.data || error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Erro ao submeter Débito Automático e baixar o artefato.",
       details: error?.response?.data || error.message,
     });
   }
